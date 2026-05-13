@@ -3,237 +3,459 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Nathalia - catálogo premium de semi joias e mini perfumes com atendimento personalizado pelo WhatsApp." />
-  <meta name="theme-color" content="#FFF8F3" />
-  <title>Nathalia | Semi Joias & Mini Perfumes</title>
+  <meta name="description" content="Nathalia Joalheria — semi joias atemporais e mini perfumes exclusivos. Curadoria autoral com atendimento personalizado." />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Nathalia Joalheria — Semi Joias & Mini Perfumes</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Italiana&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="page-loader" aria-hidden="true">
-    <span>Nathalia</span>
+    <div class="loader-monogram">
+      <span class="loader-letter">N</span>
+      <span class="loader-bar"></span>
+    </div>
   </div>
 
-  <header class="site-header" id="topo">
-    <nav class="navbar wrapper" aria-label="Menu principal">
-      <a href="#topo" class="brand" aria-label="Nathalia - início">
-        <span class="brand-mark">N</span>
-        <span class="brand-text">Nathalia</span>
-      </a>
+  <!-- Announcement bar -->
+  <div class="announcement-bar" aria-label="Avisos da loja">
+    <div class="announcement-track" data-announcement>
+      <span>✦ Frete grátis em pedidos acima de R$ 299</span>
+      <span>✦ Atendimento personalizado por WhatsApp</span>
+      <span>✦ Parcele em até 6x sem juros</span>
+      <span>✦ Curadoria exclusiva de semi joias e mini perfumes</span>
+    </div>
+  </div>
 
+  <!-- Header -->
+  <header class="site-header" id="topo">
+    <div class="header-top wrapper">
       <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">
         <span></span>
         <span></span>
         <span></span>
       </button>
 
-      <div class="nav-links" data-menu>
-        <a href="#destaques">Destaques</a>
-        <a href="#catalogo">Catálogo</a>
-        <a href="#sobre">Sobre</a>
-        <a href="#depoimentos">Depoimentos</a>
-        <a class="nav-whatsapp" href="#" data-whatsapp="Atendimento Nathalia">WhatsApp</a>
+      <a href="#topo" class="brand" aria-label="Nathalia Joalheria - início">
+        <span class="brand-text">Nathalia</span>
+        <span class="brand-tagline">Joalheria · Perfumaria</span>
+      </a>
+
+      <div class="header-actions">
+        <button class="icon-btn search-toggle" type="button" aria-label="Buscar produtos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <a class="icon-btn" href="#" data-whatsapp="Atendimento pelo ícone do header" aria-label="Falar no WhatsApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12a8 8 0 1 1-3-6.2L20 4l-1 4.5A8 8 0 0 1 20 12Z"/><path d="M9 10.5c.5 2 2.5 4 4.5 4.5l1.5-1.5 2.5 1-.5 2c-3 .5-7-2-8-5l1.5-1Z"/></svg>
+        </a>
+        <a class="icon-btn favorites-btn" href="#catalogo" aria-label="Favoritos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>
+          <span class="favorites-count" data-favorites-count>0</span>
+        </a>
       </div>
+    </div>
+
+    <div class="search-bar" data-search-bar aria-hidden="true">
+      <div class="wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" placeholder="Buscar por produtos, fragrâncias ou coleções..." data-search-input aria-label="Buscar produtos" />
+        <button type="button" class="search-close" aria-label="Fechar busca">×</button>
+      </div>
+    </div>
+
+    <nav class="primary-nav" aria-label="Navegação por categorias">
+      <ul class="nav-list wrapper" data-menu>
+        <li><a href="#colecoes">Coleções</a></li>
+        <li><a href="#catalogo" data-filter-link="Semi Joias">Semi Joias</a></li>
+        <li><a href="#catalogo" data-filter-link="Mini Perfumes">Perfumaria</a></li>
+        <li><a href="#catalogo" data-filter-link="Mais Vendidos">Best Sellers</a></li>
+        <li><a href="#lookbook">Lookbook</a></li>
+        <li><a href="#sobre">A Marca</a></li>
+        <li><a href="#" data-whatsapp="Atendimento Nathalia" class="nav-cta">Atendimento</a></li>
+      </ul>
     </nav>
   </header>
 
   <main>
-    <section class="hero section-reveal">
-      <div class="hero-glow hero-glow-one"></div>
-      <div class="hero-glow hero-glow-two"></div>
-
-      <div class="hero-grid wrapper">
-        <div class="hero-content">
-          <p class="eyebrow">Semi joias • Mini perfumes • Boutique feminina</p>
-          <h1>Elegância em cada detalhe <span>✨</span></h1>
-          <p class="hero-subtitle">Semi joias e mini perfumes cuidadosamente selecionados para realçar sua essência.</p>
-
-          <div class="hero-actions">
-            <a href="#catalogo" class="btn btn-primary">Ver Catálogo</a>
-            <a href="#" class="btn btn-secondary" data-whatsapp="Catálogo Nathalia">Chamar no WhatsApp</a>
-          </div>
-
-          <div class="hero-proof" aria-label="Diferenciais Nathalia">
-            <div>
-              <strong>+120</strong>
-              <span>clientes encantadas</span>
-            </div>
-            <div>
-              <strong>Curadoria</strong>
-              <span>peças selecionadas</span>
-            </div>
-            <div>
-              <strong>Entrega</strong>
-              <span>facilitada</span>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-slides" data-hero-slides>
+        <article class="hero-slide is-active" style="--bg:url('https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=2000&q=85');">
+          <div class="hero-inner wrapper">
+            <span class="hero-kicker">Nova Coleção · Outono 26</span>
+            <h1>Joias que <em>contam</em> sua história</h1>
+            <p>Peças autorais em banho de ouro 18k e fragrâncias exclusivas para mulheres que carregam presença em cada detalhe.</p>
+            <div class="hero-actions">
+              <a href="#catalogo" class="btn btn-primary">Explorar Coleção</a>
+              <a href="#lookbook" class="btn btn-ghost">Ver Lookbook →</a>
             </div>
           </div>
-        </div>
+        </article>
+        <article class="hero-slide" style="--bg:url('https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=2000&q=85');">
+          <div class="hero-inner wrapper">
+            <span class="hero-kicker">Edição Limitada</span>
+            <h1>Ouro Champagne <em>·</em> Linha Aurora</h1>
+            <p>Acabamentos refinados, design minimalista e durabilidade superior. Para o cotidiano e ocasiões especiais.</p>
+            <div class="hero-actions">
+              <a href="#catalogo" data-filter-link="Semi Joias" class="btn btn-primary">Ver Semi Joias</a>
+              <a href="#" class="btn btn-ghost" data-whatsapp="Linha Aurora">Falar com curadora →</a>
+            </div>
+          </div>
+        </article>
+        <article class="hero-slide" style="--bg:url('https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=2000&q=85');">
+          <div class="hero-inner wrapper">
+            <span class="hero-kicker">Pocket Perfumes</span>
+            <h1>Sua assinatura olfativa <em>·</em> Em qualquer lugar</h1>
+            <p>Mini perfumes inspirados nas grandes maisons. Leve a sua fragrância favorita na bolsa.</p>
+            <div class="hero-actions">
+              <a href="#catalogo" data-filter-link="Mini Perfumes" class="btn btn-primary">Descobrir Fragrâncias</a>
+            </div>
+          </div>
+        </article>
+      </div>
 
-        <div class="hero-visual" aria-label="Semi joias e mini perfumes Nathalia">
-          <div class="hero-card glass-card">
-            <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=900&q=85" alt="Semi joias douradas elegantes" />
-            <div class="floating-badge">Coleção Premium</div>
-          </div>
-          <div class="perfume-card glass-card">
-            <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=85" alt="Mini perfume feminino premium" />
-            <span>Fragrâncias marcantes</span>
-          </div>
-        </div>
+      <div class="hero-controls">
+        <button type="button" class="hero-arrow" data-hero-prev aria-label="Slide anterior">‹</button>
+        <div class="hero-dots" data-hero-dots></div>
+        <button type="button" class="hero-arrow" data-hero-next aria-label="Próximo slide">›</button>
       </div>
     </section>
 
-    <section class="section section-reveal" id="destaques">
-      <div class="section-heading wrapper narrow">
-        <span class="section-kicker">Destaques</span>
-        <h2>Beleza, presença e sofisticação em escolhas delicadas.</h2>
-        <p>Uma seleção pensada para quem ama detalhes femininos, acabamento refinado e aromas que deixam memória.</p>
-      </div>
-
-      <div class="highlight-grid wrapper">
-        <article class="highlight-card">
-          <div class="highlight-icon">💎</div>
-          <h3>Semi Joias</h3>
-          <p>Peças sofisticadas para realçar sua beleza.</p>
-          <a href="#catalogo" data-filter-link="Semi Joias">Explorar peças</a>
-        </article>
-
-        <article class="highlight-card">
-          <div class="highlight-icon">🌸</div>
-          <h3>Mini Perfumes</h3>
-          <p>Fragrâncias marcantes no tamanho perfeito.</p>
-          <a href="#catalogo" data-filter-link="Mini Perfumes">Conhecer fragrâncias</a>
-        </article>
+    <!-- Categories quick-access -->
+    <section class="category-strip">
+      <div class="wrapper category-grid">
+        <a href="#catalogo" data-filter-link="Semi Joias" class="cat-tile">
+          <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=600&q=85')"></div>
+          <span>Anéis</span>
+        </a>
+        <a href="#catalogo" data-filter-link="Semi Joias" class="cat-tile">
+          <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=85')"></div>
+          <span>Brincos</span>
+        </a>
+        <a href="#catalogo" data-filter-link="Semi Joias" class="cat-tile">
+          <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=85')"></div>
+          <span>Colares</span>
+        </a>
+        <a href="#catalogo" data-filter-link="Semi Joias" class="cat-tile">
+          <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=85')"></div>
+          <span>Pulseiras</span>
+        </a>
+        <a href="#catalogo" data-filter-link="Mini Perfumes" class="cat-tile">
+          <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=85')"></div>
+          <span>Femininos</span>
+        </a>
+        <a href="#catalogo" data-filter-link="Mini Perfumes" class="cat-tile">
+          <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=85')"></div>
+          <span>Masculinos</span>
+        </a>
       </div>
     </section>
 
+    <!-- Editorial collections -->
+    <section class="section section-reveal" id="colecoes">
+      <header class="section-header wrapper">
+        <span class="kicker">Nossas Coleções</span>
+        <h2>Curadoria autoral, <em>presença atemporal</em></h2>
+      </header>
+
+      <div class="collections-grid wrapper">
+        <a href="#catalogo" data-filter-link="Semi Joias" class="collection-card collection-tall">
+          <div class="collection-bg" style="background-image:url('https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1200&q=85')"></div>
+          <div class="collection-overlay">
+            <span class="kicker light">Linha Aurora</span>
+            <h3>Semi Joias em ouro 18k</h3>
+            <p>Acabamento refinado para sua composição de todos os dias.</p>
+            <span class="link-arrow">Explorar →</span>
+          </div>
+        </a>
+
+        <a href="#catalogo" data-filter-link="Mini Perfumes" class="collection-card">
+          <div class="collection-bg" style="background-image:url('https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=1200&q=85')"></div>
+          <div class="collection-overlay">
+            <span class="kicker light">Pocket Edition</span>
+            <h3>Mini Perfumes</h3>
+            <p>Fragrâncias marcantes em formato compacto.</p>
+            <span class="link-arrow">Descobrir →</span>
+          </div>
+        </a>
+
+        <a href="#catalogo" data-filter-link="Mais Vendidos" class="collection-card">
+          <div class="collection-bg" style="background-image:url('https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1200&q=85')"></div>
+          <div class="collection-overlay">
+            <span class="kicker light">Top da Casa</span>
+            <h3>Best Sellers</h3>
+            <p>As peças mais amadas pelas nossas clientes.</p>
+            <span class="link-arrow">Ver favoritos →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Catalog -->
     <section class="section catalog-section section-reveal" id="catalogo">
-      <div class="section-heading wrapper narrow">
-        <span class="section-kicker">Catálogo</span>
-        <h2>Escolha o produto que combina com você.</h2>
-        <p>Veja os itens disponíveis e fale com a Nathalia pelo WhatsApp para consultar valores, disponibilidade e formas de entrega.</p>
-      </div>
+      <header class="section-header wrapper">
+        <span class="kicker">Catálogo</span>
+        <h2>Descubra a peça <em>perfeita para você</em></h2>
+        <p class="section-sub">Cada item é selecionado com atenção ao acabamento, design e durabilidade. Consulte valores e personalize seu pedido pelo WhatsApp.</p>
+      </header>
 
-      <div class="catalog-controls wrapper" aria-label="Filtros do catálogo">
-        <button class="filter-btn active" type="button" data-filter="Todos">Todos</button>
-        <button class="filter-btn" type="button" data-filter="Semi Joias">Semi Joias</button>
-        <button class="filter-btn" type="button" data-filter="Mini Perfumes">Mini Perfumes</button>
-        <button class="filter-btn" type="button" data-filter="Mais Vendidos">Mais vendidos</button>
+      <div class="catalog-toolbar wrapper">
+        <div class="filter-pills" aria-label="Filtros do catálogo">
+          <button class="filter-btn active" type="button" data-filter="Todos">Todos</button>
+          <button class="filter-btn" type="button" data-filter="Semi Joias">Semi Joias</button>
+          <button class="filter-btn" type="button" data-filter="Mini Perfumes">Mini Perfumes</button>
+          <button class="filter-btn" type="button" data-filter="Mais Vendidos">Best Sellers</button>
+        </div>
+
+        <div class="sort-control">
+          <label for="sortSelect" class="visually-hidden">Ordenar</label>
+          <select id="sortSelect" data-sort>
+            <option value="default">Ordenar por</option>
+            <option value="bestsellers">Mais vendidos</option>
+            <option value="az">A — Z</option>
+            <option value="za">Z — A</option>
+          </select>
+        </div>
       </div>
 
       <div class="catalog-grid wrapper" id="catalogGrid" aria-live="polite"></div>
+
+      <p class="catalog-empty wrapper" data-empty hidden>Nenhuma peça encontrada. Ajuste o filtro ou fale com a curadora.</p>
     </section>
 
-    <section class="section benefits-section section-reveal">
-      <div class="benefits-grid wrapper">
-        <article class="benefit-item">
-          <span>✨</span>
-          <h3>Qualidade Premium</h3>
-          <p>Produtos escolhidos com atenção ao acabamento e à experiência de uso.</p>
-        </article>
-        <article class="benefit-item">
-          <span>💎</span>
-          <h3>Produtos Selecionados</h3>
-          <p>Curadoria delicada para oferecer peças e fragrâncias com personalidade.</p>
-        </article>
-        <article class="benefit-item">
-          <span>💖</span>
-          <h3>Atendimento Personalizado</h3>
-          <p>Ajuda para escolher o presente, a peça ideal ou o perfume perfeito.</p>
-        </article>
-        <article class="benefit-item">
-          <span>🚚</span>
-          <h3>Entrega facilitada</h3>
-          <p>Condições combinadas diretamente pelo WhatsApp, com praticidade.</p>
-        </article>
+    <!-- Trust badges -->
+    <section class="trust-row">
+      <div class="wrapper trust-grid">
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h13l5 5v5h-3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3 7v10h2"/></svg>
+          <div>
+            <strong>Frete grátis</strong>
+            <span>nas compras acima de R$ 299</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+          <div>
+            <strong>Parcelamento</strong>
+            <span>em até 6x sem juros</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4Z"/></svg>
+          <div>
+            <strong>Garantia de 6 meses</strong>
+            <span>em todas as semi joias</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 12a8 8 0 1 1-3-6.2L20 4l-1 4.5A8 8 0 0 1 20 12Z"/><path d="M9 10.5c.5 2 2.5 4 4.5 4.5l1.5-1.5 2.5 1-.5 2c-3 .5-7-2-8-5l1.5-1Z"/></svg>
+          <div>
+            <strong>Atendimento</strong>
+            <span>consultora dedicada via WhatsApp</span>
+          </div>
+        </div>
       </div>
     </section>
 
+    <!-- Lookbook -->
+    <section class="section lookbook-section section-reveal" id="lookbook">
+      <header class="section-header wrapper">
+        <span class="kicker">Lookbook</span>
+        <h2>Inspire-se com <em>quem usa</em></h2>
+        <p class="section-sub">Composições reais para você se inspirar e descobrir novas combinações.</p>
+      </header>
+
+      <div class="lookbook-grid wrapper">
+        <figure class="look look-1">
+          <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85" alt="Composição minimalista com colar dourado" />
+          <figcaption>
+            <span>Look 01</span>
+            <strong>Daily Glow</strong>
+          </figcaption>
+        </figure>
+        <figure class="look look-2">
+          <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=900&q=85" alt="Anéis sobrepostos dourados" />
+          <figcaption>
+            <span>Look 02</span>
+            <strong>Stack & Shine</strong>
+          </figcaption>
+        </figure>
+        <figure class="look look-3">
+          <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=85" alt="Brinco com pérola e composição elegante" />
+          <figcaption>
+            <span>Look 03</span>
+            <strong>Soft Pearl</strong>
+          </figcaption>
+        </figure>
+        <figure class="look look-4">
+          <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85" alt="Pulseira fina dourada no pulso" />
+          <figcaption>
+            <span>Look 04</span>
+            <strong>Soft Wrist</strong>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- About -->
     <section class="section about-section section-reveal" id="sobre">
       <div class="about-grid wrapper">
         <div class="about-image">
-          <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85" alt="Mulher elegante representando a marca Nathalia" />
-          <div class="about-signature">Nathalia</div>
+          <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85" alt="Curadoria e atendimento Nathalia" />
+          <div class="about-tag">Desde 2022</div>
         </div>
 
         <div class="about-content">
-          <span class="section-kicker">Sobre a marca</span>
-          <h2>Uma boutique pensada para valorizar sua essência.</h2>
-          <p>Olá, sou Nathalia! Trabalho com semi joias e mini perfumes cuidadosamente selecionados para trazer sofisticação, autoestima e elegância para o seu dia a dia.</p>
-          <p>Cada escolha do catálogo é feita com carinho, buscando unir beleza, delicadeza e aquele toque especial que transforma o visual e marca presença.</p>
-          <a href="#" class="btn btn-primary" data-whatsapp="Atendimento personalizado Nathalia">Falar com a Nathalia</a>
+          <span class="kicker">A Marca</span>
+          <h2>Uma assinatura de <em>elegância silenciosa</em></h2>
+          <p>A Nathalia nasceu do desejo de oferecer peças e fragrâncias com a alma do luxo acessível: design refinado, materiais duráveis e atendimento próximo. Cada item passa por uma curadoria autoral e personalizada.</p>
+          <p>Aqui você encontra não apenas produtos, mas escolhas conscientes para compor o seu estilo — do cotidiano às ocasiões especiais.</p>
+
+          <div class="about-numbers">
+            <div><strong>+120</strong><span>clientes encantadas</span></div>
+            <div><strong>+80</strong><span>peças exclusivas</span></div>
+            <div><strong>4,9★</strong><span>avaliação média</span></div>
+          </div>
+
+          <a href="#" class="btn btn-primary" data-whatsapp="Atendimento personalizado Nathalia">Falar com a curadora</a>
         </div>
       </div>
     </section>
 
+    <!-- Testimonials -->
     <section class="section testimonials-section section-reveal" id="depoimentos">
-      <div class="section-heading wrapper narrow">
-        <span class="section-kicker">Depoimentos</span>
-        <h2>Clientes que se encantaram com a experiência.</h2>
-      </div>
+      <header class="section-header wrapper">
+        <span class="kicker">Depoimentos</span>
+        <h2>O que dizem nossas <em>clientes</em></h2>
+      </header>
 
       <div class="testimonial-grid wrapper">
         <article class="testimonial-card">
           <div class="stars">★★★★★</div>
-          <p>“Amei minha pulseira! Qualidade impecável e atendimento muito atencioso.”</p>
-          <span>— Camila R.</span>
+          <p>“Amei minha pulseira! Qualidade impecável e atendimento muito atencioso. Já é a terceira peça que compro aqui.”</p>
+          <footer><strong>Camila R.</strong><span>São Paulo · SP</span></footer>
         </article>
         <article class="testimonial-card">
           <div class="stars">★★★★★</div>
-          <p>“O mini perfume é maravilhoso. Cheiro sofisticado e perfeito para levar na bolsa.”</p>
-          <span>— Mariana L.</span>
+          <p>“O mini perfume é maravilhoso. Cheiro sofisticado, frasco lindo e perfeito para levar na bolsa.”</p>
+          <footer><strong>Mariana L.</strong><span>Belo Horizonte · MG</span></footer>
         </article>
         <article class="testimonial-card">
           <div class="stars">★★★★★</div>
-          <p>“Comprei para presentear e veio tudo muito delicado. Super recomendo.”</p>
-          <span>— Fernanda A.</span>
+          <p>“Comprei o conjunto para presentear minha mãe. Embalagem caprichada e a peça encantou. Super recomendo.”</p>
+          <footer><strong>Fernanda A.</strong><span>Curitiba · PR</span></footer>
         </article>
       </div>
     </section>
 
-    <section class="final-cta section-reveal">
-      <div class="wrapper final-cta-card">
-        <span class="section-kicker">Atendimento exclusivo</span>
-        <h2>Encontre a peça perfeita para você 💖</h2>
-        <p>Fale pelo WhatsApp e receba uma curadoria especial de acordo com seu estilo, ocasião ou presente ideal.</p>
-        <a href="#" class="btn btn-primary btn-large" data-whatsapp="Quero encontrar a peça perfeita">Chamar no WhatsApp</a>
+    <!-- Newsletter -->
+    <section class="newsletter-section section-reveal">
+      <div class="wrapper newsletter-card">
+        <div>
+          <span class="kicker light">Clube Nathalia</span>
+          <h2>Receba <em>10% off</em> na primeira compra</h2>
+          <p>Lançamentos, lookbooks e curadoria exclusiva direto no seu e-mail.</p>
+        </div>
+        <form class="newsletter-form" data-newsletter>
+          <input type="email" required placeholder="Seu melhor e-mail" aria-label="Seu e-mail" />
+          <button type="submit" class="btn btn-primary">Quero Receber</button>
+          <p class="newsletter-feedback" data-newsletter-feedback aria-live="polite"></p>
+        </form>
       </div>
     </section>
   </main>
 
+  <!-- Floating WhatsApp -->
   <a href="#" class="floating-whatsapp" aria-label="Chamar Nathalia no WhatsApp" data-whatsapp="Atendimento Nathalia">
-    <span>☎</span>
+    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+      <path d="M16 3a13 13 0 0 0-11.2 19.5L3 29l6.7-1.8A13 13 0 1 0 16 3Zm0 23.6c-2 0-3.9-.5-5.5-1.5l-.4-.2-4 1 1-3.9-.2-.4A10.6 10.6 0 1 1 26.6 16 10.6 10.6 0 0 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2s-.8 1-1 1.2c-.2.2-.4.2-.6.1a8.5 8.5 0 0 1-2.6-1.6 9.5 9.5 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.6l.4-.4.3-.5a.6.6 0 0 0 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-1 2.3c0 1.4 1 2.7 1.1 2.9.2.2 2 3 4.7 4.2a16 16 0 0 0 1.6.6c.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3Z"/>
+    </svg>
+    <span class="fw-label">Atendimento</span>
   </a>
 
+  <!-- Quick view modal -->
+  <div class="quickview" data-quickview hidden aria-hidden="true">
+    <div class="quickview-backdrop" data-quickview-close></div>
+    <div class="quickview-card" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+      <button class="quickview-close" type="button" data-quickview-close aria-label="Fechar">×</button>
+      <div class="quickview-grid">
+        <div class="quickview-image"><img alt="" data-qv-image /></div>
+        <div class="quickview-info">
+          <span class="kicker" data-qv-meta></span>
+          <h3 id="qvTitle" data-qv-title></h3>
+          <div class="stars">★★★★★ <span>(48 avaliações)</span></div>
+          <p data-qv-desc></p>
+          <div class="qv-price">
+            <span class="qv-price-label">Valor sob consulta</span>
+            <span class="qv-installments">ou parcele em até 6x sem juros</span>
+          </div>
+          <ul class="qv-features">
+            <li>Banho de ouro 18k antialérgico</li>
+            <li>Embalagem premium para presente</li>
+            <li>Garantia de 6 meses</li>
+          </ul>
+          <div class="qv-actions">
+            <button class="btn btn-primary" type="button" data-qv-cta>Consultar pelo WhatsApp</button>
+            <button class="btn btn-ghost" type="button" data-qv-fav>♡ Favoritar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
   <footer class="site-footer">
     <div class="footer-grid wrapper">
-      <div>
+      <div class="footer-brand-col">
         <a href="#topo" class="brand footer-brand" aria-label="Nathalia - início">
-          <span class="brand-mark">N</span>
           <span class="brand-text">Nathalia</span>
+          <span class="brand-tagline">Joalheria · Perfumaria</span>
         </a>
-        <p>Uma seleção elegante de semi joias e mini perfumes para tornar cada detalhe inesquecível.</p>
-      </div>
-
-      <div class="footer-links">
-        <h3>Contato</h3>
-        <a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
-        <a href="#" data-whatsapp="Contato Nathalia pelo rodapé">WhatsApp</a>
+        <p>Curadoria autoral de semi joias e mini perfumes. Atendimento próximo, embalagem premium e elegância em cada detalhe.</p>
+        <div class="social-row">
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>
+          </a>
+          <a href="#" data-whatsapp="Contato Nathalia rodapé" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12a8 8 0 1 1-3-6.2L20 4l-1 4.5A8 8 0 0 1 20 12Z"/><path d="M9 10.5c.5 2 2.5 4 4.5 4.5l1.5-1.5 2.5 1-.5 2c-3 .5-7-2-8-5l1.5-1Z"/></svg>
+          </a>
+          <a href="mailto:contato@nathalia.com" aria-label="E-mail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          </a>
+        </div>
       </div>
 
       <div class="footer-links">
         <h3>Catálogo</h3>
-        <a href="#catalogo">Semi joias</a>
-        <a href="#catalogo">Mini perfumes</a>
+        <a href="#catalogo" data-filter-link="Semi Joias">Semi Joias</a>
+        <a href="#catalogo" data-filter-link="Mini Perfumes">Mini Perfumes</a>
+        <a href="#catalogo" data-filter-link="Mais Vendidos">Best Sellers</a>
+        <a href="#colecoes">Coleções</a>
+      </div>
+
+      <div class="footer-links">
+        <h3>Atendimento</h3>
+        <a href="#" data-whatsapp="Dúvidas sobre pedido">Como comprar</a>
+        <a href="#" data-whatsapp="Trocas e devoluções">Trocas e devoluções</a>
+        <a href="#" data-whatsapp="Frete e entregas">Frete e entregas</a>
+        <a href="#" data-whatsapp="Garantia de produtos">Garantia</a>
+      </div>
+
+      <div class="footer-links">
+        <h3>A Marca</h3>
+        <a href="#sobre">Nossa história</a>
+        <a href="#lookbook">Lookbook</a>
+        <a href="#depoimentos">Depoimentos</a>
       </div>
     </div>
 
     <div class="footer-bottom wrapper">
-      <p>© <span id="currentYear"></span> Nathalia. Todos os direitos reservados.</p>
-      <p class="signature">feito com elegância ✨</p>
+      <p>© <span id="currentYear"></span> Nathalia Joalheria. Todos os direitos reservados.</p>
+      <p class="signature">Curadoria · Cuidado · Elegância</p>
     </div>
   </footer>
 
