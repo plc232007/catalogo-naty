@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Nathalia Joalheria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+  <!-- ── Login ─────────────────────────────────────────────── -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-header">
+        <span class="login-brand">Nathalia</span>
+        <p class="login-sub">Painel Administrativo</p>
+      </div>
+      <form class="login-form" id="loginForm" novalidate>
+        <label class="field-label" for="loginPassword">Senha de acesso</label>
+        <input class="field-input" type="password" id="loginPassword"
+          placeholder="Digite a senha..." autocomplete="current-password" required />
+        <p class="login-error" id="loginError" role="alert"></p>
+        <button class="btn-primary full" type="submit" id="loginBtn">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── App ───────────────────────────────────────────────── -->
+  <div class="app" id="app" hidden>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="sidebar-name">Nathalia</span>
+        <span class="sidebar-tag">Admin</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu admin">
+        <a class="nav-item active" href="#" data-section="dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          Dashboard
+        </a>
+        <a class="nav-item" href="#" data-section="products">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M20 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+          </svg>
+          Produtos
+        </a>
+        <a class="nav-item" href="#" data-section="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+          Configurações
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="sidebar-link" href="/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Ver site
+        </a>
+        <button class="sidebar-link" type="button" id="logoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sair
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="topbar">
+        <h1 class="topbar-title" id="pageTitle">Dashboard</h1>
+        <div class="topbar-actions">
+          <button class="btn-primary" type="button" id="addProductBtn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="width:15px;height:15px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo Produto
+          </button>
+        </div>
+      </header>
+
+      <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+      <div class="content">
+
+        <!-- ── Dashboard ─────────────────────────────────── -->
+        <section id="sectionDashboard">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon si-total">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+              </div>
+              <div><span class="stat-label">Total de Produtos</span><strong class="stat-value" id="statTotal">—</strong></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon si-joias">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              </div>
+              <div><span class="stat-label">Semi Joias</span><strong class="stat-value" id="statJoias">—</strong></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon si-perfumes">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6v3H9z"/><path d="M5 6h14v2a10 10 0 0 1-14 0Z"/><path d="M5 8a10 10 0 0 0 14 0v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8Z"/></svg>
+              </div>
+              <div><span class="stat-label">Mini Perfumes</span><strong class="stat-value" id="statPerfumes">—</strong></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon si-best">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+              <div><span class="stat-label">Best Sellers</span><strong class="stat-value" id="statBest">—</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Visão Geral do Catálogo</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="dashboardTable">
+                <thead>
+                  <tr>
+                    <th>Produto</th><th>Categoria</th><th>Preço</th><th>Avaliação</th><th>Best Seller</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Produtos ───────────────────────────────────── -->
+        <section id="sectionProducts" hidden>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Catálogo de Produtos</h2>
+              <div class="toolbar">
+                <input class="field-input search-field" type="search" id="productSearch" placeholder="Buscar..." />
+                <select class="field-select" id="productFilter">
+                  <option value="">Todas categorias</option>
+                  <option value="Semi Joias">Semi Joias</option>
+                  <option value="Mini Perfumes">Mini Perfumes</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="productsTable">
+                <thead>
+                  <tr>
+                    <th>Imagem</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Avaliação</th><th>Best Seller</th><th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="empty-state" id="productsEmpty" hidden>Nenhum produto encontrado.</p>
+          </div>
+        </section>
+
+        <!-- ── Configurações ──────────────────────────────── -->
+        <section id="sectionSettings" hidden>
+          <div class="settings-grid">
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Configurações da Loja</h2></div>
+              <form class="card-body" id="settingsForm" novalidate>
+                <div class="field-group">
+                  <label class="field-label" for="settingsStoreName">Nome da loja</label>
+                  <input class="field-input" type="text" id="settingsStoreName" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="settingsWhatsapp">Número do WhatsApp</label>
+                  <input class="field-input" type="text" id="settingsWhatsapp" placeholder="5511999999999" />
+                  <p class="field-hint">Formato: 55 + DDD + número (sem espaços ou traços)</p>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Avisos da barra de anúncios</label>
+                  <div id="announcementsList" class="announcements-list"></div>
+                  <button class="btn-outline mt-sm" type="button" id="addAnnouncementBtn">+ Adicionar aviso</button>
+                </div>
+                <div class="form-actions">
+                  <button class="btn-primary" type="submit">Salvar configurações</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Senha de Acesso</h2></div>
+              <form class="card-body" id="passwordForm" novalidate>
+                <p class="field-hint" style="margin-top:0">
+                  Se a variável <code>ADMIN_PASSWORD</code> estiver definida no <code>.env</code>, ela tem prioridade e a senha não pode ser alterada por aqui.
+                </p>
+                <div class="field-group">
+                  <label class="field-label" for="pwCurrent">Senha atual</label>
+                  <input class="field-input" type="password" id="pwCurrent" placeholder="••••••••" autocomplete="current-password" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="pwNew">Nova senha</label>
+                  <input class="field-input" type="password" id="pwNew" placeholder="••••••••" autocomplete="new-password" />
+                </div>
+                <div class="form-actions">
+                  <button class="btn-primary" type="submit">Alterar senha</button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modal de Produto ───────────────────────────────────── -->
+  <div class="modal-overlay" id="productModal" hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Novo Produto</h2>
+        <button class="modal-close" type="button" id="modalClose" aria-label="Fechar">×</button>
+      </div>
+      <form id="productForm" novalidate>
+        <input type="hidden" id="productId" />
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="field-group fg-2">
+              <label class="field-label" for="fieldName">Nome *</label>
+              <input class="field-input" type="text" id="fieldName" required placeholder="Ex: Anel Aurora" />
+            </div>
+            <div class="field-group fg-1">
+              <label class="field-label" for="fieldCategory">Categoria *</label>
+              <select class="field-select" id="fieldCategory" required>
+                <option value="">Selecione...</option>
+                <option value="Semi Joias">Semi Joias</option>
+                <option value="Mini Perfumes">Mini Perfumes</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field-group fg-1">
+              <label class="field-label" for="fieldSubcategory">Subcategoria *</label>
+              <input class="field-input" type="text" id="fieldSubcategory" required placeholder="Ex: Anéis" />
+            </div>
+            <div class="field-group fg-1">
+              <label class="field-label" for="fieldBadge">Badge *</label>
+              <input class="field-input" type="text" id="fieldBadge" required placeholder="Ex: Coleção Aurora" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fieldDescription">Descrição *</label>
+            <textarea class="field-input" id="fieldDescription" required rows="3" placeholder="Descrição do produto..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="field-group fg-2">
+              <label class="field-label" for="fieldPrice">Preço</label>
+              <input class="field-input" type="text" id="fieldPrice" placeholder="Ex: R$ 89,90 (vazio = sob consulta)" />
+            </div>
+            <div class="field-group fg-1">
+              <label class="field-label" for="fieldRating">Avaliação (0–5)</label>
+              <input class="field-input" type="number" id="fieldRating" min="0" max="5" step="0.1" value="4.5" />
+            </div>
+            <div class="field-group fg-1">
+              <label class="field-label" for="fieldReviews">Nº avaliações</label>
+              <input class="field-input" type="number" id="fieldReviews" min="0" value="0" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="fieldBestSeller" />
+              <span>Marcar como Best Seller</span>
+            </label>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fieldImage">URL da imagem *</label>
+            <input class="field-input" type="url" id="fieldImage" required placeholder="https://..." />
+            <div class="img-preview" id="imgPreview">
+              <img id="imgPreviewImg" src="" alt="Preview" hidden />
+              <span id="imgPreviewHint">Insira uma URL para visualizar</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-outline" type="button" id="modalCancel">Cancelar</button>
+          <button class="btn-primary" type="submit" id="modalSave">Criar produto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Confirmação de exclusão ────────────────────────────── -->
+  <div class="modal-overlay" id="confirmDialog" hidden>
+    <div class="modal-backdrop" id="confirmBackdrop"></div>
+    <div class="modal-card confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmTitle">Confirmar exclusão</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" id="confirmCancel">Cancelar</button>
+        <button class="btn-danger" type="button" id="confirmOk">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

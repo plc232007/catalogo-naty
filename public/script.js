@@ -1,12 +1,10 @@
 'use strict';
 
-/**
- * Nathalia Joalheria — Catálogo digital
- * Troque WHATSAPP_NUMBER pelo número real no formato: 55 + DDD + número
- */
-const WHATSAPP_NUMBER = '5599999999999';
+let WHATSAPP_NUMBER = '5599999999999';
 
-const products = [
+// Catálogo padrão (fallback quando o servidor não está disponível)
+let products = [];
+const DEFAULT_PRODUCTS = [
   {
     id: 'anel-aurora',
     name: 'Anel Aurora',
@@ -118,6 +116,7 @@ const products = [
 ];
 
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
+
 const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 
 const state = {
@@ -262,7 +261,7 @@ function productCard(p) {
         <span class="product-meta">${p.category} · ${p.subcategory}</span>
         <h3>${p.name}</h3>
         <div class="product-rating">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5 - Math.round(p.rating))}<span>(${p.reviews})</span></div>
-        <div class="product-price">Valor sob consulta</div>
+        <div class="product-price">${p.price || 'Valor sob consulta'}</div>
         <div class="product-installment">ou 6x sem juros · WhatsApp</div>
       </div>
     </article>
@@ -318,6 +317,8 @@ function openQuickView(id) {
   els.qvMeta.textContent = `${p.category} · ${p.subcategory}`;
   els.qvDesc.textContent = p.description;
   els.qvFav.textContent = state.favorites.has(p.id) ? '♥ Favoritado' : '♡ Favoritar';
+  const priceEl = els.quickview.querySelector('.qv-price-label');
+  if (priceEl) priceEl.textContent = p.price || 'Valor sob consulta';
   els.quickview.hidden = false;
   document.body.style.overflow = 'hidden';
 }
@@ -484,6 +485,8 @@ window.addEventListener('load', () => {
   els.loader.classList.add('hidden');
 });
 
+// Render immediately with defaults so the page is not empty
+products = [...DEFAULT_PRODUCTS];
 renderCatalog();
 saveFavs();
 setupNavigation();
@@ -495,3 +498,23 @@ setupReveal();
 setupHero();
 setupNewsletter();
 setupYear();
+
+// Silently update from server in the background
+(async () => {
+  try {
+    const [pRes, sRes] = await Promise.all([
+      fetch('/api/products').catch(() => null),
+      fetch('/api/settings').catch(() => null),
+    ]);
+    let changed = false;
+    if (pRes?.ok) {
+      const data = await pRes.json();
+      if (Array.isArray(data) && data.length) { products = data; changed = true; }
+    }
+    if (sRes?.ok) {
+      const s = await sRes.json();
+      if (s.whatsapp) WHATSAPP_NUMBER = s.whatsapp;
+    }
+    if (changed) renderCatalog();
+  } catch (_) {}
+})();
