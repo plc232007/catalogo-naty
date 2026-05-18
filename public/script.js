@@ -13,6 +13,7 @@ const DEFAULT_PRODUCTS = [
     description: 'Anel delicado em banho de ouro 18k, com acabamento sofisticado para composições elegantes do dia a dia.',
     badge: 'Coleção Aurora',
     bestSeller: true,
+    inStock: true,
     rating: 4.9,
     reviews: 64,
     image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=900&q=85'
@@ -241,12 +242,13 @@ function getFilteredProducts() {
 
 function productCard(p) {
   const isFav = state.favorites.has(p.id);
+  const out = p.inStock === false;
   const badgeClass = p.bestSeller ? 'is-best' : '';
   return `
-    <article class="product-card" data-product-id="${p.id}">
+    <article class="product-card ${out ? 'is-sold-out' : ''}" data-product-id="${p.id}">
       <div class="product-image">
         <img src="${p.image}" alt="${p.name}" loading="lazy">
-        <span class="product-badge ${badgeClass}">${p.bestSeller ? 'Best Seller' : p.badge}</span>
+        ${out ? '<span class="product-soldout">Esgotado</span>' : `<span class="product-badge ${badgeClass}">${p.bestSeller ? 'Best Seller' : p.badge}</span>`}
         <button class="product-fav ${isFav ? 'active' : ''}" type="button" aria-label="Favoritar" data-fav="${p.id}">
           <svg viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6">
             <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/>
@@ -254,7 +256,7 @@ function productCard(p) {
         </button>
         <div class="product-overlay">
           <button type="button" data-quickview-open="${p.id}">Visão rápida</button>
-          <button type="button" data-buy="${p.id}">Consultar</button>
+          <button type="button" data-buy="${p.id}">${out ? 'Aviso de retorno' : 'Consultar'}</button>
         </div>
       </div>
       <div class="product-content">
@@ -262,7 +264,7 @@ function productCard(p) {
         <h3>${p.name}</h3>
         <div class="product-rating">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5 - Math.round(p.rating))}<span>(${p.reviews})</span></div>
         <div class="product-price">${p.price || 'Valor sob consulta'}</div>
-        <div class="product-installment">ou 6x sem juros · WhatsApp</div>
+        <div class="product-installment">${out ? 'Item indisponível no momento' : 'ou 6x sem juros · WhatsApp'}</div>
       </div>
     </article>
   `;
@@ -291,7 +293,11 @@ function renderCatalog() {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const p = products.find(x => x.id === btn.dataset.buy);
-      if (p) openWhatsApp(`Olá Nathalia! Tenho interesse em: ${p.name} — gostaria de consultar valor e disponibilidade.`);
+      if (!p) return;
+      const msg = p.inStock === false
+        ? `Olá Nathalia! Gostaria de ser avisada quando o ${p.name} voltar ao estoque ✦`
+        : `Olá Nathalia! Tenho interesse em: ${p.name} — gostaria de consultar valor e disponibilidade.`;
+      openWhatsApp(msg);
     });
   });
 
@@ -311,12 +317,15 @@ function openQuickView(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
   currentQv = p;
+  const out = p.inStock === false;
   els.qvImage.src = p.image;
   els.qvImage.alt = p.name;
   els.qvTitle.textContent = p.name;
-  els.qvMeta.textContent = `${p.category} · ${p.subcategory}`;
+  els.qvMeta.textContent = `${p.category} · ${p.subcategory}${out ? ' · Esgotado' : ''}`;
   els.qvDesc.textContent = p.description;
   els.qvFav.textContent = state.favorites.has(p.id) ? '♥ Favoritado' : '♡ Favoritar';
+  els.qvCta.textContent = out ? 'Avise-me quando voltar' : 'Consultar pelo WhatsApp';
+  els.quickview.classList.toggle('is-sold-out', out);
   const priceEl = els.quickview.querySelector('.qv-price-label');
   if (priceEl) priceEl.textContent = p.price || 'Valor sob consulta';
   els.quickview.hidden = false;
@@ -433,7 +442,10 @@ function setupQuickView() {
   els.qvClose.forEach(b => b.addEventListener('click', closeQuickView));
   els.qvCta.addEventListener('click', () => {
     if (!currentQv) return;
-    openWhatsApp(`Olá Nathalia! Vim pela visão rápida e tenho interesse em: ${currentQv.name}. Pode me passar mais informações?`);
+    const msg = currentQv.inStock === false
+      ? `Olá Nathalia! Quero ser avisada quando o ${currentQv.name} voltar ao estoque ✦`
+      : `Olá Nathalia! Vim pela visão rápida e tenho interesse em: ${currentQv.name}. Pode me passar mais informações?`;
+    openWhatsApp(msg);
   });
   els.qvFav.addEventListener('click', () => {
     if (!currentQv) return;

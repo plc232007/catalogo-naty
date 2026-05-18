@@ -6,7 +6,7 @@
   <title>Admin — Nathalia Joalheria</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="admin.css" />
 </head>
 <body>
@@ -31,8 +31,11 @@
   <!-- ── App ───────────────────────────────────────────────── -->
   <div class="app" id="app" hidden>
 
+    <!-- Sidebar overlay mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
         <span class="sidebar-name">Nathalia</span>
         <span class="sidebar-tag">Admin</span>
@@ -52,6 +55,12 @@
             <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
           </svg>
           Produtos
+        </a>
+        <a class="nav-item" href="#" data-section="stock">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/>
+          </svg>
+          Estoque
         </a>
         <a class="nav-item" href="#" data-section="settings">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -77,11 +86,16 @@
     <!-- Main -->
     <div class="main">
       <header class="topbar">
-        <h1 class="topbar-title" id="pageTitle">Dashboard</h1>
+        <div class="topbar-left">
+          <button class="topbar-burger" type="button" id="sidebarToggle" aria-label="Abrir menu">
+            <span></span><span></span><span></span>
+          </button>
+          <h1 class="topbar-title" id="pageTitle">Dashboard</h1>
+        </div>
         <div class="topbar-actions">
           <button class="btn-primary" type="button" id="addProductBtn" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="width:15px;height:15px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Novo Produto
+            <span class="btn-text">Novo Produto</span>
           </button>
         </div>
       </header>
@@ -97,41 +111,83 @@
               <div class="stat-icon si-total">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
               </div>
-              <div><span class="stat-label">Total de Produtos</span><strong class="stat-value" id="statTotal">—</strong></div>
+              <div class="stat-body">
+                <span class="stat-label">Total de Produtos</span>
+                <strong class="stat-value" id="statTotal">—</strong>
+              </div>
             </div>
             <div class="stat-card">
               <div class="stat-icon si-joias">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
               </div>
-              <div><span class="stat-label">Semi Joias</span><strong class="stat-value" id="statJoias">—</strong></div>
+              <div class="stat-body">
+                <span class="stat-label">Semi Joias</span>
+                <strong class="stat-value" id="statJoias">—</strong>
+              </div>
             </div>
             <div class="stat-card">
               <div class="stat-icon si-perfumes">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6v3H9z"/><path d="M5 6h14v2a10 10 0 0 1-14 0Z"/><path d="M5 8a10 10 0 0 0 14 0v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8Z"/></svg>
               </div>
-              <div><span class="stat-label">Mini Perfumes</span><strong class="stat-value" id="statPerfumes">—</strong></div>
+              <div class="stat-body">
+                <span class="stat-label">Mini Perfumes</span>
+                <strong class="stat-value" id="statPerfumes">—</strong>
+              </div>
             </div>
             <div class="stat-card">
               <div class="stat-icon si-best">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               </div>
-              <div><span class="stat-label">Best Sellers</span><strong class="stat-value" id="statBest">—</strong></div>
+              <div class="stat-body">
+                <span class="stat-label">Best Sellers</span>
+                <strong class="stat-value" id="statBest">—</strong>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon si-instock">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div class="stat-body">
+                <span class="stat-label">Em estoque</span>
+                <strong class="stat-value" id="statInStock">—</strong>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon si-out">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              </div>
+              <div class="stat-body">
+                <span class="stat-label">Esgotados</span>
+                <strong class="stat-value stat-warn" id="statOutOfStock">—</strong>
+              </div>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Visão Geral do Catálogo</h2>
+          <div class="dashboard-cols">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Visão Geral do Catálogo</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="dashboardTable">
+                  <thead>
+                    <tr>
+                      <th>Produto</th><th>Categoria</th><th>Preço</th><th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table" id="dashboardTable">
-                <thead>
-                  <tr>
-                    <th>Produto</th><th>Categoria</th><th>Preço</th><th>Avaliação</th><th>Best Seller</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
+
+            <div class="card card-alert">
+              <div class="card-header">
+                <h2 class="card-title">Alertas de Estoque</h2>
+                <span class="muted-tag" id="alertCount">—</span>
+              </div>
+              <ul class="alert-list" id="alertList">
+                <li class="alert-empty">Nenhum produto esgotado ✓</li>
+              </ul>
             </div>
           </div>
         </section>
@@ -142,25 +198,93 @@
             <div class="card-header">
               <h2 class="card-title">Catálogo de Produtos</h2>
               <div class="toolbar">
-                <input class="field-input search-field" type="search" id="productSearch" placeholder="Buscar..." />
+                <div class="search-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="search-icon"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input class="field-input search-field" type="search" id="productSearch" placeholder="Buscar produto..." />
+                </div>
                 <select class="field-select" id="productFilter">
                   <option value="">Todas categorias</option>
                   <option value="Semi Joias">Semi Joias</option>
                   <option value="Mini Perfumes">Mini Perfumes</option>
                 </select>
+                <select class="field-select" id="stockFilter">
+                  <option value="">Todos status</option>
+                  <option value="in">Em estoque</option>
+                  <option value="out">Esgotados</option>
+                </select>
               </div>
             </div>
             <div class="table-wrap">
-              <table class="data-table" id="productsTable">
+              <table class="data-table sortable" id="productsTable">
                 <thead>
                   <tr>
-                    <th>Imagem</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Avaliação</th><th>Best Seller</th><th>Ações</th>
+                    <th class="th-thumb">Imagem</th>
+                    <th data-sort-key="name" class="th-sortable">Nome <span class="sort-ind"></span></th>
+                    <th data-sort-key="category" class="th-sortable">Categoria <span class="sort-ind"></span></th>
+                    <th data-sort-key="price">Preço</th>
+                    <th data-sort-key="rating" class="th-sortable">Avaliação <span class="sort-ind"></span></th>
+                    <th data-sort-key="inStock" class="th-sortable">Estoque <span class="sort-ind"></span></th>
+                    <th data-sort-key="bestSeller">Best Seller</th>
+                    <th class="th-actions">Ações</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
               </table>
             </div>
             <p class="empty-state" id="productsEmpty" hidden>Nenhum produto encontrado.</p>
+          </div>
+        </section>
+
+        <!-- ── Estoque ─────────────────────────────────────── -->
+        <section id="sectionStock" hidden>
+          <div class="stock-summary">
+            <div class="summary-card sc-success">
+              <span class="summary-label">Em estoque</span>
+              <strong class="summary-value" id="summaryInStock">—</strong>
+              <span class="summary-meta" id="summaryInPct">—</span>
+            </div>
+            <div class="summary-card sc-danger">
+              <span class="summary-label">Esgotados</span>
+              <strong class="summary-value" id="summaryOutStock">—</strong>
+              <span class="summary-meta" id="summaryOutPct">—</span>
+            </div>
+            <div class="summary-card sc-info">
+              <span class="summary-label">Total catalogado</span>
+              <strong class="summary-value" id="summaryAll">—</strong>
+              <span class="summary-meta">produtos no catálogo</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Gerenciamento de Estoque</h2>
+              <div class="toolbar">
+                <div class="search-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="search-icon"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input class="field-input search-field" type="search" id="stockSearch" placeholder="Buscar produto..." />
+                </div>
+                <select class="field-select" id="stockSectionFilter">
+                  <option value="">Todos status</option>
+                  <option value="in">Em estoque</option>
+                  <option value="out">Esgotados</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="stockTable">
+                <thead>
+                  <tr>
+                    <th class="th-thumb">Imagem</th>
+                    <th>Produto</th>
+                    <th>Categoria</th>
+                    <th>Status</th>
+                    <th class="th-actions">Alterar</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="empty-state" id="stockEmpty" hidden>Nenhum produto encontrado.</p>
           </div>
         </section>
 
@@ -270,10 +394,16 @@
               <input class="field-input" type="number" id="fieldReviews" min="0" value="0" />
             </div>
           </div>
-          <div class="field-group">
-            <label class="checkbox-label">
+          <div class="field-group toggle-group">
+            <label class="switch">
+              <input type="checkbox" id="fieldInStock" checked />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span class="switch-label">Disponível em estoque</span>
+            </label>
+            <label class="switch">
               <input type="checkbox" id="fieldBestSeller" />
-              <span>Marcar como Best Seller</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+              <span class="switch-label">Marcar como Best Seller</span>
             </label>
           </div>
           <div class="field-group">

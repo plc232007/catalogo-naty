@@ -10,6 +10,11 @@ const state = {
   settings: {},
   productSearch: '',
   productFilter: '',
+  stockFilter: '',
+  stockSearch: '',
+  stockSectionFilter: '',
+  sortKey: '',
+  sortDir: 'asc',
 };
 
 // ── API ───────────────────────────────────────────────────────
@@ -28,10 +33,11 @@ const api = {
     return data;
   },
 
-  get: p => api.request('GET', p),
-  post: (p, b) => api.request('POST', p, b),
-  put: (p, b) => api.request('PUT', p, b),
-  del: p => api.request('DELETE', p),
+  get:   p => api.request('GET', p),
+  post:  (p, b) => api.request('POST', p, b),
+  put:   (p, b) => api.request('PUT', p, b),
+  patch: (p, b) => api.request('PATCH', p, b),
+  del:   p => api.request('DELETE', p),
 };
 
 // ── Auth ──────────────────────────────────────────────────────
@@ -52,8 +58,13 @@ async function login(password) {
 }
 
 // ── Navigation ────────────────────────────────────────────────
-const SECTIONS = ['dashboard', 'products', 'settings'];
-const TITLES = { dashboard: 'Dashboard', products: 'Produtos', settings: 'Configurações' };
+const SECTIONS = ['dashboard', 'products', 'stock', 'settings'];
+const TITLES = {
+  dashboard: 'Dashboard',
+  products: 'Produtos',
+  stock: 'Gerenciamento de Estoque',
+  settings: 'Configurações',
+};
 
 function navigate(section) {
   SECTIONS.forEach(s => {
@@ -63,6 +74,20 @@ function navigate(section) {
   $$('.nav-item').forEach(a => a.classList.toggle('active', a.dataset.section === section));
   el('pageTitle').textContent = TITLES[section] || section;
   el('addProductBtn').hidden = section !== 'products';
+  closeSidebar();
+}
+
+function openSidebar() {
+  el('sidebar').classList.add('open');
+  el('sidebarBackdrop').hidden = false;
+  requestAnimationFrame(() => el('sidebarBackdrop').classList.add('show'));
+  document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+  el('sidebar').classList.remove('open');
+  el('sidebarBackdrop').classList.remove('show');
+  setTimeout(() => { el('sidebarBackdrop').hidden = true; }, 220);
+  document.body.style.overflow = '';
 }
 
 // ── Toast ─────────────────────────────────────────────────────
@@ -87,15 +112,28 @@ function starRating(r) {
   return '★'.repeat(full) + '☆'.repeat(5 - full);
 }
 
+function catBadge(cat) {
+  const cls = cat === 'Semi Joias' ? 'badge-cat-joias' : 'badge-cat-perfumes';
+  return `<span class="badge ${cls}">${esc(cat)}</span>`;
+}
+
+function stockBadge(inStock) {
+  return inStock
+    ? `<span class="badge badge-in"><span class="badge-dot"></span>Em estoque</span>`
+    : `<span class="badge badge-out"><span class="badge-dot"></span>Esgotado</span>`;
+}
+
 // ── Dashboard ─────────────────────────────────────────────────
 function renderDashboard() {
   const p = state.products;
-  el('statTotal').textContent    = p.length;
-  el('statJoias').textContent    = p.filter(x => x.category === 'Semi Joias').length;
-  el('statPerfumes').textContent = p.filter(x => x.category === 'Mini Perfumes').length;
-  el('statBest').textContent     = p.filter(x => x.bestSeller).length;
+  el('statTotal').textContent      = p.length;
+  el('statJoias').textContent      = p.filter(x => x.category === 'Semi Joias').length;
+  el('statPerfumes').textContent   = p.filter(x => x.category === 'Mini Perfumes').length;
+  el('statBest').textContent       = p.filter(x => x.bestSeller).length;
+  el('statInStock').textContent    = p.filter(x => x.inStock).length;
+  el('statOutOfStock').textContent = p.filter(x => !x.inStock).length;
 
-  el('dashboardTable').querySelector('tbody').innerHTML = p.map(x => `
+  el('dashboardTable').querySelector('tbody').innerHTML = p.slice(0, 8).map(x => `
     <tr>
       <td>
         <div class="product-name-cell">
@@ -106,25 +144,65 @@ function renderDashboard() {
           </div>
         </div>
       </td>
-      <td><span class="badge ${x.category === 'Semi Joias' ? 'badge-cat-joias' : 'badge-cat-perfumes'}">${esc(x.category)}</span></td>
+      <td>${catBadge(x.category)}</td>
       <td>${x.price ? `<strong>${esc(x.price)}</strong>` : '<span class="text-muted">sob consulta</span>'}</td>
-      <td>
-        <span class="star-rating" style="font-size:0.8rem">${starRating(x.rating)}</span>
-        <span class="text-muted"> ${x.rating.toFixed(1)} (${x.reviews})</span>
-      </td>
-      <td>${x.bestSeller ? '<span class="badge badge-best">✓ Best Seller</span>' : '<span class="text-muted">—</span>'}</td>
+      <td>${stockBadge(x.inStock)}</td>
     </tr>
-  `).join('');
+  `).join('') || `<tr><td colspan="4" class="empty-state">Nenhum produto cadastrado.</td></tr>`;
+
+  // Alertas de estoque
+  const outOfStock = p.filter(x => !x.inStock);
+  el('alertCount').textContent = outOfStock.length > 0
+    ? `${outOfStock.length} ${outOfStock.length === 1 ? 'item' : 'itens'}`
+    : 'tudo certo';
+
+  if (outOfStock.length === 0) {
+    el('alertList').innerHTML = '<li class="alert-empty">Nenhum produto esgotado ✓</li>';
+  } else {
+    el('alertList').innerHTML = outOfStock.map(x => `
+      <li>
+        <img class="alert-thumb" src="${esc(x.image)}" alt="" loading="lazy" />
+        <div class="alert-info">
+          <span class="alert-name">${esc(x.name)}</span>
+          <span class="alert-cat">${esc(x.category)} · ${esc(x.subcategory)}</span>
+        </div>
+        <button class="btn-icon" title="Marcar como em estoque" data-restock="${esc(x.id)}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </li>
+    `).join('');
+    el('alertList').querySelectorAll('[data-restock]').forEach(btn =>
+      btn.addEventListener('click', () => toggleStock(btn.dataset.restock, true))
+    );
+  }
+}
+
+// ── Sort helper ───────────────────────────────────────────────
+function sortList(list, key, dir) {
+  if (!key) return list;
+  const mul = dir === 'desc' ? -1 : 1;
+  return [...list].sort((a, b) => {
+    let av = a[key], bv = b[key];
+    if (typeof av === 'string') av = av.toLowerCase();
+    if (typeof bv === 'string') bv = bv.toLowerCase();
+    if (av < bv) return -1 * mul;
+    if (av > bv) return 1 * mul;
+    return 0;
+  });
 }
 
 // ── Products ──────────────────────────────────────────────────
 function getFiltered() {
   const q = state.productSearch.toLowerCase();
-  return state.products.filter(p => {
+  let list = state.products.filter(p => {
     const matchCat = !state.productFilter || p.category === state.productFilter;
     const matchQ = !q || p.name.toLowerCase().includes(q) || p.subcategory.toLowerCase().includes(q);
-    return matchCat && matchQ;
+    const matchStock = !state.stockFilter
+      || (state.stockFilter === 'in' && p.inStock)
+      || (state.stockFilter === 'out' && !p.inStock);
+    return matchCat && matchQ && matchStock;
   });
+  return sortList(list, state.sortKey, state.sortDir);
 }
 
 function renderProducts() {
@@ -134,19 +212,18 @@ function renderProducts() {
     <tr>
       <td><img class="table-thumb" src="${esc(p.image)}" alt="" loading="lazy" /></td>
       <td>
-        <div class="product-name-cell">
-          <div class="name-col">
-            <strong>${esc(p.name)}</strong>
-            <span>${esc(p.subcategory)}</span>
-          </div>
+        <div class="name-col">
+          <strong>${esc(p.name)}</strong>
+          <span class="text-muted" style="font-size:0.74rem">${esc(p.subcategory)}</span>
         </div>
       </td>
-      <td><span class="badge ${p.category === 'Semi Joias' ? 'badge-cat-joias' : 'badge-cat-perfumes'}">${esc(p.category)}</span></td>
+      <td>${catBadge(p.category)}</td>
       <td>${p.price ? `<strong>${esc(p.price)}</strong>` : '<span class="text-muted">sob consulta</span>'}</td>
       <td>
         <span class="star-rating" style="font-size:0.78rem">${starRating(p.rating)}</span>
-        <span class="text-muted"> ${p.rating.toFixed(1)}</span>
+        <span class="text-muted" style="font-size:0.78rem"> ${p.rating.toFixed(1)}</span>
       </td>
+      <td>${stockBadge(p.inStock)}</td>
       <td>${p.bestSeller ? '<span class="badge badge-best">Best Seller</span>' : '<span class="text-muted">—</span>'}</td>
       <td>
         <div class="action-btns">
@@ -167,6 +244,87 @@ function renderProducts() {
   el('productsTable').querySelectorAll('[data-delete]').forEach(btn =>
     btn.addEventListener('click', () => askDelete(btn.dataset.delete))
   );
+
+  updateSortIndicators();
+}
+
+function updateSortIndicators() {
+  $$('th.th-sortable').forEach(th => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+    if (th.dataset.sortKey === state.sortKey) {
+      th.classList.add(state.sortDir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+    }
+  });
+}
+
+// ── Stock section ─────────────────────────────────────────────
+function getStockFiltered() {
+  const q = state.stockSearch.toLowerCase();
+  return state.products.filter(p => {
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.subcategory.toLowerCase().includes(q);
+    const matchStock = !state.stockSectionFilter
+      || (state.stockSectionFilter === 'in' && p.inStock)
+      || (state.stockSectionFilter === 'out' && !p.inStock);
+    return matchQ && matchStock;
+  });
+}
+
+function renderStock() {
+  const p = state.products;
+  const inCount = p.filter(x => x.inStock).length;
+  const outCount = p.filter(x => !x.inStock).length;
+  const total = p.length;
+
+  el('summaryInStock').textContent = inCount;
+  el('summaryOutStock').textContent = outCount;
+  el('summaryAll').textContent = total;
+  el('summaryInPct').textContent = total ? `${Math.round(inCount / total * 100)}% do catálogo` : '—';
+  el('summaryOutPct').textContent = total ? `${Math.round(outCount / total * 100)}% do catálogo` : '—';
+
+  const list = getStockFiltered();
+  el('stockEmpty').hidden = list.length > 0;
+  el('stockTable').querySelector('tbody').innerHTML = list.map(p => `
+    <tr>
+      <td><img class="table-thumb" src="${esc(p.image)}" alt="" loading="lazy" /></td>
+      <td>
+        <div class="name-col">
+          <strong>${esc(p.name)}</strong>
+          <span class="text-muted" style="font-size:0.74rem">${esc(p.subcategory)}</span>
+        </div>
+      </td>
+      <td>${catBadge(p.category)}</td>
+      <td>${stockBadge(p.inStock)}</td>
+      <td>
+        <label class="switch compact" title="${p.inStock ? 'Marcar como esgotado' : 'Marcar como em estoque'}">
+          <input type="checkbox" data-stock-toggle="${esc(p.id)}" ${p.inStock ? 'checked' : ''} />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </td>
+    </tr>
+  `).join('');
+
+  el('stockTable').querySelectorAll('[data-stock-toggle]').forEach(input =>
+    input.addEventListener('change', () => toggleStock(input.dataset.stockToggle, input.checked))
+  );
+}
+
+async function toggleStock(id, value) {
+  try {
+    await api.patch(`/api/products/${id}/stock`, { inStock: value });
+    const p = state.products.find(x => x.id === id);
+    if (p) p.inStock = value;
+    renderDashboard();
+    renderProducts();
+    renderStock();
+    toast(value ? 'Produto disponível em estoque' : 'Produto marcado como esgotado');
+  } catch (err) {
+    toast(err.message, 'error');
+    // Reverte UI
+    state.products = await api.get('/api/products');
+    renderDashboard();
+    renderProducts();
+    renderStock();
+  }
 }
 
 // ── Product Modal ─────────────────────────────────────────────
@@ -175,17 +333,18 @@ function openModal(id = null) {
   el('modalTitle').textContent = p ? 'Editar Produto' : 'Novo Produto';
   el('modalSave').textContent = p ? 'Salvar alterações' : 'Criar produto';
 
-  el('productId').value           = p?.id ?? '';
-  el('fieldName').value           = p?.name ?? '';
-  el('fieldCategory').value       = p?.category ?? '';
-  el('fieldSubcategory').value    = p?.subcategory ?? '';
-  el('fieldBadge').value          = p?.badge ?? '';
-  el('fieldDescription').value    = p?.description ?? '';
-  el('fieldPrice').value          = p?.price ?? '';
-  el('fieldRating').value         = p?.rating ?? 4.5;
-  el('fieldReviews').value        = p?.reviews ?? 0;
-  el('fieldBestSeller').checked   = p?.bestSeller ?? false;
-  el('fieldImage').value          = p?.image ?? '';
+  el('productId').value         = p?.id ?? '';
+  el('fieldName').value         = p?.name ?? '';
+  el('fieldCategory').value     = p?.category ?? '';
+  el('fieldSubcategory').value  = p?.subcategory ?? '';
+  el('fieldBadge').value        = p?.badge ?? '';
+  el('fieldDescription').value  = p?.description ?? '';
+  el('fieldPrice').value        = p?.price ?? '';
+  el('fieldRating').value       = p?.rating ?? 4.5;
+  el('fieldReviews').value      = p?.reviews ?? 0;
+  el('fieldBestSeller').checked = p?.bestSeller ?? false;
+  el('fieldInStock').checked    = p ? !!p.inStock : true;
+  el('fieldImage').value        = p?.image ?? '';
 
   updatePreview(p?.image ?? '');
   el('productModal').hidden = false;
@@ -201,7 +360,7 @@ function closeModal() {
 function updatePreview(url) {
   const img = el('imgPreviewImg');
   const hint = el('imgPreviewHint');
-  if (url && url.startsWith('http')) {
+  if (url && /^https?:\/\//i.test(url)) {
     img.src = url; img.hidden = false; hint.hidden = true;
   } else {
     img.hidden = true; hint.hidden = false;
@@ -221,6 +380,7 @@ async function submitProduct(e) {
     rating: parseFloat(el('fieldRating').value) || 4.5,
     reviews: parseInt(el('fieldReviews').value, 10) || 0,
     bestSeller: el('fieldBestSeller').checked,
+    inStock: el('fieldInStock').checked,
     image: el('fieldImage').value.trim(),
   };
 
@@ -241,6 +401,7 @@ async function submitProduct(e) {
     state.products = await api.get('/api/products');
     renderProducts();
     renderDashboard();
+    renderStock();
   } catch (err) {
     toast(err.message, 'error');
   } finally {
@@ -265,6 +426,7 @@ function askDelete(id) {
       state.products = await api.get('/api/products');
       renderProducts();
       renderDashboard();
+      renderStock();
     } catch (err) {
       toast(err.message, 'error');
     }
@@ -351,6 +513,7 @@ async function loadAll() {
     ]);
     renderDashboard();
     renderProducts();
+    renderStock();
     renderSettings();
     navigate('dashboard');
   } catch (err) {
@@ -360,7 +523,6 @@ async function loadAll() {
 
 // ── Init ──────────────────────────────────────────────────────
 async function init() {
-  // Check existing token
   if (api.token()) {
     try {
       await api.get('/api/auth/verify');
@@ -396,6 +558,13 @@ async function init() {
     navigate(a.dataset.section);
   }));
 
+  // Sidebar mobile
+  el('sidebarToggle').addEventListener('click', () => {
+    if (el('sidebar').classList.contains('open')) closeSidebar();
+    else openSidebar();
+  });
+  el('sidebarBackdrop').addEventListener('click', closeSidebar);
+
   // Logout
   el('logoutBtn').addEventListener('click', logout);
 
@@ -409,9 +578,27 @@ async function init() {
   el('modalBackdrop').addEventListener('click', closeModal);
   el('fieldImage').addEventListener('input', () => updatePreview(el('fieldImage').value.trim()));
 
-  // Product search/filter
+  // Product filters / search / sort
   el('productSearch').addEventListener('input', e => { state.productSearch = e.target.value; renderProducts(); });
   el('productFilter').addEventListener('change', e => { state.productFilter = e.target.value; renderProducts(); });
+  el('stockFilter').addEventListener('change', e => { state.stockFilter = e.target.value; renderProducts(); });
+
+  $$('th.th-sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sortKey;
+      if (state.sortKey === key) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = key;
+        state.sortDir = 'asc';
+      }
+      renderProducts();
+    });
+  });
+
+  // Stock section
+  el('stockSearch').addEventListener('input', e => { state.stockSearch = e.target.value; renderStock(); });
+  el('stockSectionFilter').addEventListener('change', e => { state.stockSectionFilter = e.target.value; renderStock(); });
 
   // Settings
   el('settingsForm').addEventListener('submit', submitSettings);
@@ -421,7 +608,7 @@ async function init() {
     current.push('');
     renderAnnouncements(current);
     const inputs = $$('[data-ann]');
-    if (inputs.length) { inputs[inputs.length - 1].focus(); }
+    if (inputs.length) inputs[inputs.length - 1].focus();
   });
 
   // Confirm dialog
@@ -433,6 +620,7 @@ async function init() {
     if (e.key === 'Escape') {
       if (!el('productModal').hidden) closeModal();
       if (!el('confirmDialog').hidden) closeConfirm();
+      if (el('sidebar').classList.contains('open')) closeSidebar();
     }
   });
 }

@@ -501,6 +501,10 @@ em {
 @media (max-width: 760px) {
   .category-grid { grid-template-columns: repeat(3, 1fr); }
 }
+@media (max-width: 480px) {
+  .category-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .cat-tile span { font-size: 0.68rem; letter-spacing: 0.18em; }
+}
 
 /* =========================================================
    Sections (common)
@@ -616,7 +620,7 @@ em {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
   margin-bottom: 3rem;
 }
 .filter-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -663,8 +667,8 @@ em {
 
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: clamp(1.5rem, 3vw, 2.5rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
 }
 
 .product-card {
@@ -703,6 +707,33 @@ em {
   border-radius: 2px;
 }
 .product-badge.is-best { background: var(--ink); color: var(--champagne); }
+
+/* Sold-out state */
+.product-soldout {
+  position: absolute;
+  top: 12px; left: 12px;
+  background: rgba(15,17,21,0.92);
+  color: var(--paper);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 2px;
+  z-index: 2;
+}
+.product-card.is-sold-out .product-image img {
+  filter: grayscale(0.85) opacity(0.7);
+}
+.product-card.is-sold-out .product-image::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: rgba(250,247,242,0.25);
+  pointer-events: none;
+}
+.product-card.is-sold-out .product-price { color: var(--mute); }
+.product-card.is-sold-out .product-installment { color: var(--rose); }
+.quickview.is-sold-out .quickview-image img { filter: grayscale(0.6); }
 
 .product-fav {
   position: absolute;
@@ -823,6 +854,10 @@ em {
 
 @media (max-width: 760px) {
   .trust-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .trust-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .trust-item svg { width: 24px; height: 24px; }
 }
 
 /* =========================================================
@@ -1313,4 +1348,47 @@ em {
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* =========================================================
+   Final responsive refinements
+   ========================================================= */
+@media (max-width: 760px) {
+  .hero-slides { height: clamp(440px, 70vh, 600px); }
+  .hero-controls { bottom: 1.2rem; gap: 1rem; }
+  .hero-arrow { width: 36px; height: 36px; font-size: 1.2rem; }
+  .catalog-toolbar { margin-bottom: 2rem; }
+  .filter-pills { gap: 0.35rem; }
+  .filter-btn { padding: 0.55rem 1rem; font-size: 0.68rem; letter-spacing: 0.14em; }
+  .sort-control select { padding: 0.55rem 1.9rem 0.55rem 0.85rem; font-size: 0.68rem; }
+  .header-top { padding-block: 0.85rem; gap: 0.5rem; }
+  .header-actions { gap: 0; }
+  .icon-btn { width: 36px; height: 36px; }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .product-content h3 { font-size: 1rem; }
+  .product-image { margin-bottom: 0.9rem; }
+  .testimonial-card { padding: 2rem 1.5rem; }
+  .testimonial-card p { font-size: 1rem; }
+}
+@media (max-width: 480px) {
+  .wrapper { padding-inline: 1rem; }
+  .hero-slide h1 { font-size: clamp(1.85rem, 8vw, 2.4rem); }
+  .hero-slide p { font-size: 0.92rem; margin-bottom: 1.6rem; }
+  .hero-actions .btn { flex: 1; min-width: 0; padding: 0.85rem 1rem; font-size: 0.72rem; letter-spacing: 0.16em; }
+  .section-header h2 { font-size: clamp(1.7rem, 7vw, 2.2rem); }
+  .floating-whatsapp { bottom: 1rem; right: 1rem; }
+  .catalog-grid { gap: 1rem; }
+  .product-overlay { display: none; }
+  .product-content { gap: 0.25rem; }
+  .filter-btn { padding: 0.5rem 0.85rem; }
+  .about-numbers { gap: 1rem; padding: 1rem 0; }
+  .about-numbers strong { font-size: 1.5rem; }
+  .newsletter-form input { min-width: 0; }
+  .newsletter-form .btn-primary { width: 100%; }
+  .footer-bottom { font-size: 0.72rem; }
+}
+@media (max-width: 360px) {
+  .header-top { grid-template-columns: auto 1fr auto; }
+  .brand-text { font-size: 1.2rem; letter-spacing: 0.14em; }
+  .brand-tagline { font-size: 0.55rem; letter-spacing: 0.32em; }
 }
