@@ -52,8 +52,8 @@ async function login(password) {
 }
 
 // ── Navigation ────────────────────────────────────────────────
-const SECTIONS = ['dashboard', 'products', 'settings'];
-const TITLES = { dashboard: 'Dashboard', products: 'Produtos', settings: 'Configurações' };
+const SECTIONS = ['dashboard', 'products', 'content', 'settings'];
+const TITLES = { dashboard: 'Dashboard', products: 'Produtos', content: 'Conteúdo', settings: 'Configurações' };
 
 function navigate(section) {
   SECTIONS.forEach(s => {
@@ -342,6 +342,89 @@ async function submitPassword(e) {
   }
 }
 
+// ── Content (stats + testimonials) ────────────────────────────
+function renderContent() {
+  renderStatsEdit(state.settings.stats || []);
+  renderTestimonialsEdit(state.settings.testimonials || []);
+}
+
+function renderStatsEdit(list) {
+  el('statsList').innerHTML = list.map((s, i) => `
+    <div class="repeat-item">
+      <div class="repeat-fields">
+        <input class="field-input" type="text" placeholder="Valor (ex: +120)" value="${esc(s.value)}" data-stat-value="${i}" />
+        <input class="field-input" type="text" placeholder="Descrição (ex: clientes encantadas)" value="${esc(s.label)}" data-stat-label="${i}" />
+      </div>
+      <button class="ann-del" type="button" data-stat-del="${i}" title="Remover">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  `).join('');
+
+  el('statsList').querySelectorAll('[data-stat-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const current = getStatsFromDOM();
+      current.splice(parseInt(btn.dataset.statDel, 10), 1);
+      renderStatsEdit(current);
+    });
+  });
+}
+
+function renderTestimonialsEdit(list) {
+  el('testimonialsList').innerHTML = list.map((t, i) => `
+    <div class="repeat-item repeat-item-col">
+      <div class="repeat-fields">
+        <input class="field-input" type="text" placeholder="Nome (ex: Camila R.)" value="${esc(t.name)}" data-tst-name="${i}" />
+        <input class="field-input" type="text" placeholder="Local (ex: São Paulo · SP)" value="${esc(t.location)}" data-tst-location="${i}" />
+        <input class="field-input field-rating-sm" type="number" min="1" max="5" step="1" placeholder="Nota" value="${Number(t.rating) || 5}" data-tst-rating="${i}" />
+      </div>
+      <textarea class="field-input" rows="2" placeholder="Depoimento..." data-tst-text="${i}">${esc(t.text)}</textarea>
+      <button class="ann-del repeat-del-abs" type="button" data-tst-del="${i}" title="Remover">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  `).join('');
+
+  el('testimonialsList').querySelectorAll('[data-tst-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const current = getTestimonialsFromDOM();
+      current.splice(parseInt(btn.dataset.tstDel, 10), 1);
+      renderTestimonialsEdit(current);
+    });
+  });
+}
+
+function getStatsFromDOM() {
+  return $$('[data-stat-value]').map((input, i) => ({
+    value: input.value.trim(),
+    label: (el('statsList').querySelector(`[data-stat-label="${i}"]`)?.value || '').trim(),
+  })).filter(s => s.value || s.label);
+}
+
+function getTestimonialsFromDOM() {
+  return $$('[data-tst-name]').map((input, i) => ({
+    name: input.value.trim(),
+    location: (el('testimonialsList').querySelector(`[data-tst-location="${i}"]`)?.value || '').trim(),
+    rating: parseInt(el('testimonialsList').querySelector(`[data-tst-rating="${i}"]`)?.value, 10) || 5,
+    text: (el('testimonialsList').querySelector(`[data-tst-text="${i}"]`)?.value || '').trim(),
+  })).filter(t => t.name || t.text);
+}
+
+async function submitContent(e) {
+  e.preventDefault();
+  const body = {
+    stats: getStatsFromDOM(),
+    testimonials: getTestimonialsFromDOM(),
+  };
+  try {
+    state.settings = await api.put('/api/settings', body);
+    renderContent();
+    toast('Conteúdo salvo');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
 // ── Load all ──────────────────────────────────────────────────
 async function loadAll() {
   try {
@@ -351,6 +434,7 @@ async function loadAll() {
     ]);
     renderDashboard();
     renderProducts();
+    renderContent();
     renderSettings();
     navigate('dashboard');
   } catch (err) {
@@ -412,6 +496,19 @@ async function init() {
   // Product search/filter
   el('productSearch').addEventListener('input', e => { state.productSearch = e.target.value; renderProducts(); });
   el('productFilter').addEventListener('change', e => { state.productFilter = e.target.value; renderProducts(); });
+
+  // Content
+  el('contentForm').addEventListener('submit', submitContent);
+  el('addStatBtn').addEventListener('click', () => {
+    const current = getStatsFromDOM();
+    current.push({ value: '', label: '' });
+    renderStatsEdit(current);
+  });
+  el('addTestimonialBtn').addEventListener('click', () => {
+    const current = getTestimonialsFromDOM();
+    current.push({ name: '', location: '', rating: 5, text: '' });
+    renderTestimonialsEdit(current);
+  });
 
   // Settings
   el('settingsForm').addEventListener('submit', submitSettings);

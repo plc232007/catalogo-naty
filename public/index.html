@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Nathalia Joalheria — semi joias atemporais e mini perfumes exclusivos. Curadoria autoral com atendimento personalizado." />
   <meta name="theme-color" content="#0f1115" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1115'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='18' fill='%23b89058' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
   <title>Nathalia Joalheria — Semi Joias & Mini Perfumes</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -52,7 +53,7 @@
         <a class="icon-btn" href="#" data-whatsapp="Atendimento pelo ícone do header" aria-label="Falar no WhatsApp">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12a8 8 0 1 1-3-6.2L20 4l-1 4.5A8 8 0 0 1 20 12Z"/><path d="M9 10.5c.5 2 2.5 4 4.5 4.5l1.5-1.5 2.5 1-.5 2c-3 .5-7-2-8-5l1.5-1Z"/></svg>
         </a>
-        <a class="icon-btn favorites-btn" href="#catalogo" aria-label="Favoritos">
+        <a class="icon-btn favorites-btn" href="#catalogo" data-filter-link="Favoritos" aria-label="Ver favoritos">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>
           <span class="favorites-count" data-favorites-count>0</span>
         </a>
@@ -128,27 +129,27 @@
     <!-- Categories quick-access -->
     <section class="category-strip">
       <div class="wrapper category-grid">
-        <a href="#catalogo" data-filter-link="Semi Joias" class="cat-tile">
+        <a href="#catalogo" data-filter-link="Semi Joias" data-subfilter="Anéis" class="cat-tile">
           <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=600&q=85')"></div>
           <span>Anéis</span>
         </a>
-        <a href="#catalogo" data-filter-link="Semi Joias" class="cat-tile">
+        <a href="#catalogo" data-filter-link="Semi Joias" data-subfilter="Brincos" class="cat-tile">
           <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=85')"></div>
           <span>Brincos</span>
         </a>
-        <a href="#catalogo" data-filter-link="Semi Joias" class="cat-tile">
+        <a href="#catalogo" data-filter-link="Semi Joias" data-subfilter="Colares" class="cat-tile">
           <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=85')"></div>
           <span>Colares</span>
         </a>
-        <a href="#catalogo" data-filter-link="Semi Joias" class="cat-tile">
+        <a href="#catalogo" data-filter-link="Semi Joias" data-subfilter="Pulseiras" class="cat-tile">
           <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=85')"></div>
           <span>Pulseiras</span>
         </a>
-        <a href="#catalogo" data-filter-link="Mini Perfumes" class="cat-tile">
+        <a href="#catalogo" data-filter-link="Mini Perfumes" data-subfilter="Feminino" class="cat-tile">
           <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=85')"></div>
           <span>Femininos</span>
         </a>
-        <a href="#catalogo" data-filter-link="Mini Perfumes" class="cat-tile">
+        <a href="#catalogo" data-filter-link="Mini Perfumes" data-subfilter="Masculino" class="cat-tile">
           <div class="cat-image" style="background-image:url('https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=85')"></div>
           <span>Masculinos</span>
         </a>
@@ -315,7 +316,7 @@
           <p>A Nathalia nasceu do desejo de oferecer peças e fragrâncias com a alma do luxo acessível: design refinado, materiais duráveis e atendimento próximo. Cada item passa por uma curadoria autoral e personalizada.</p>
           <p>Aqui você encontra não apenas produtos, mas escolhas conscientes para compor o seu estilo — do cotidiano às ocasiões especiais.</p>
 
-          <div class="about-numbers">
+          <div class="about-numbers" data-stats>
             <div><strong>+120</strong><span>clientes encantadas</span></div>
             <div><strong>+80</strong><span>peças exclusivas</span></div>
             <div><strong>4,9★</strong><span>avaliação média</span></div>
@@ -333,23 +334,7 @@
         <h2>O que dizem nossas <em>clientes</em></h2>
       </header>
 
-      <div class="testimonial-grid wrapper">
-        <article class="testimonial-card">
-          <div class="stars">★★★★★</div>
-          <p>“Amei minha pulseira! Qualidade impecável e atendimento muito atencioso. Já é a terceira peça que compro aqui.”</p>
-          <footer><strong>Camila R.</strong><span>São Paulo · SP</span></footer>
-        </article>
-        <article class="testimonial-card">
-          <div class="stars">★★★★★</div>
-          <p>“O mini perfume é maravilhoso. Cheiro sofisticado, frasco lindo e perfeito para levar na bolsa.”</p>
-          <footer><strong>Mariana L.</strong><span>Belo Horizonte · MG</span></footer>
-        </article>
-        <article class="testimonial-card">
-          <div class="stars">★★★★★</div>
-          <p>“Comprei o conjunto para presentear minha mãe. Embalagem caprichada e a peça encantou. Super recomendo.”</p>
-          <footer><strong>Fernanda A.</strong><span>Curitiba · PR</span></footer>
-        </article>
-      </div>
+      <div class="testimonial-grid wrapper" data-testimonials></div>
     </section>
 
     <!-- Newsletter -->
@@ -387,17 +372,13 @@
         <div class="quickview-info">
           <span class="kicker" data-qv-meta></span>
           <h3 id="qvTitle" data-qv-title></h3>
-          <div class="stars">★★★★★ <span>(48 avaliações)</span></div>
+          <div class="stars" data-qv-stars></div>
           <p data-qv-desc></p>
           <div class="qv-price">
             <span class="qv-price-label">Valor sob consulta</span>
             <span class="qv-installments">ou parcele em até 6x sem juros</span>
           </div>
-          <ul class="qv-features">
-            <li>Banho de ouro 18k antialérgico</li>
-            <li>Embalagem premium para presente</li>
-            <li>Garantia de 6 meses</li>
-          </ul>
+          <ul class="qv-features" data-qv-features></ul>
           <div class="qv-actions">
             <button class="btn btn-primary" type="button" data-qv-cta>Consultar pelo WhatsApp</button>
             <button class="btn btn-ghost" type="button" data-qv-fav>♡ Favoritar</button>
@@ -454,7 +435,7 @@
     </div>
 
     <div class="footer-bottom wrapper">
-      <p>© <span id="currentYear"></span> Nathalia Joalheria. Todos os direitos reservados.</p>
+      <p>© <span id="currentYear"></span> <span data-store-name>Nathalia Joalheria</span>. Todos os direitos reservados.</p>
       <p class="signature">Curadoria · Cuidado · Elegância</p>
     </div>
   </footer>

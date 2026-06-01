@@ -121,10 +121,17 @@ const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 
 const state = {
   filter: 'Todos',
+  subcategory: '',
   sort: 'default',
   query: '',
   favorites: new Set(JSON.parse(localStorage.getItem('nathalia:favs') || '[]'))
 };
+
+function escapeHtml(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
 const els = {
   grid: $('#catalogGrid'),
@@ -156,7 +163,37 @@ const els = {
   qvFav: $('[data-qv-fav]'),
   qvClose: $$('[data-quickview-close]'),
   newsletter: $('[data-newsletter]'),
-  newsletterFeedback: $('[data-newsletter-feedback]')
+  newsletterFeedback: $('[data-newsletter-feedback]'),
+  announcementTrack: $('[data-announcement]'),
+  storeNameNodes: $$('[data-store-name]'),
+  qvStars: $('[data-qv-stars]'),
+  qvFeatures: $('[data-qv-features]'),
+  statsGrid: $('[data-stats]'),
+  testimonialsGrid: $('[data-testimonials]'),
+  testimonialsSection: $('.testimonials-section')
+};
+
+// Avisos padrão (fallback enquanto as configurações do servidor não chegam)
+const DEFAULT_ANNOUNCEMENTS = [
+  'Frete grátis em pedidos acima de R$ 299',
+  'Atendimento personalizado por WhatsApp',
+  'Parcele em até 6x sem juros',
+  'Curadoria exclusiva de semi joias e mini perfumes'
+];
+
+// Diferenciais exibidos na visão rápida, por categoria — para fazer sentido
+// tanto para joias quanto para perfumes.
+const QV_FEATURES = {
+  'Semi Joias': [
+    'Banho de ouro 18k antialérgico',
+    'Embalagem premium para presente',
+    'Garantia de 6 meses'
+  ],
+  'Mini Perfumes': [
+    'Inspirado nas grandes maisons',
+    'Frasco de bolsa prático para levar com você',
+    'Alta fixação e projeção'
+  ]
 };
 
 let currentQv = null;
@@ -206,13 +243,60 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
 }
 
+/* ---------- Store settings (announcements / name) ---------- */
+function renderAnnouncements(list) {
+  if (!els.announcementTrack) return;
+  const items = (Array.isArray(list) && list.length) ? list : DEFAULT_ANNOUNCEMENTS;
+  // Duplica os itens para que o marquee (translateX -50%) faça loop contínuo.
+  els.announcementTrack.innerHTML = [...items, ...items]
+    .map(t => `<span>✦ ${escapeHtml(t)}</span>`).join('');
+}
+
+function applyStoreName(name) {
+  if (!name) return;
+  els.storeNameNodes.forEach(n => { n.textContent = name; });
+  document.title = `${name} — Semi Joias & Mini Perfumes`;
+}
+
+function renderStats(list) {
+  if (!els.statsGrid || !Array.isArray(list) || !list.length) return;
+  els.statsGrid.innerHTML = list.map(s =>
+    `<div><strong>${escapeHtml(s.value)}</strong><span>${escapeHtml(s.label)}</span></div>`
+  ).join('');
+}
+
+function renderTestimonials(list) {
+  if (!els.testimonialsGrid) return;
+  const items = Array.isArray(list) ? list : [];
+  // Sem depoimentos cadastrados, a seção inteira é escondida — nada de espaço vazio.
+  if (els.testimonialsSection) {
+    els.testimonialsSection.hidden = items.length === 0;
+    // Garante visibilidade caso a animação de reveal já tenha passado.
+    if (items.length) els.testimonialsSection.classList.add('visible');
+  }
+  els.testimonialsGrid.innerHTML = items.map(t => {
+    const stars = Math.max(0, Math.min(5, Math.round(Number(t.rating) || 5)));
+    return `
+    <article class="testimonial-card">
+      <div class="stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</div>
+      <p>“${escapeHtml(t.text)}”</p>
+      <footer><strong>${escapeHtml(t.name)}</strong><span>${escapeHtml(t.location)}</span></footer>
+    </article>`;
+  }).join('');
+}
+
 /* ---------- Catalog ---------- */
 function getFilteredProducts() {
   let list = products.filter(p => {
     if (state.filter === 'Todos') return true;
     if (state.filter === 'Mais Vendidos') return p.bestSeller;
+    if (state.filter === 'Favoritos') return state.favorites.has(p.id);
     return p.category === state.filter;
   });
+
+  if (state.subcategory) {
+    list = list.filter(p => p.subcategory === state.subcategory);
+  }
 
   if (state.query.trim()) {
     const q = state.query.toLowerCase();
@@ -245,8 +329,8 @@ function productCard(p) {
   return `
     <article class="product-card" data-product-id="${p.id}">
       <div class="product-image">
-        <img src="${p.image}" alt="${p.name}" loading="lazy">
-        <span class="product-badge ${badgeClass}">${p.bestSeller ? 'Best Seller' : p.badge}</span>
+        <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy">
+        <span class="product-badge ${badgeClass}">${p.bestSeller ? 'Best Seller' : escapeHtml(p.badge)}</span>
         <button class="product-fav ${isFav ? 'active' : ''}" type="button" aria-label="Favoritar" data-fav="${p.id}">
           <svg viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6">
             <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/>
@@ -258,11 +342,11 @@ function productCard(p) {
         </div>
       </div>
       <div class="product-content">
-        <span class="product-meta">${p.category} · ${p.subcategory}</span>
-        <h3>${p.name}</h3>
+        <span class="product-meta">${escapeHtml(p.category)} · ${escapeHtml(p.subcategory)}</span>
+        <h3>${escapeHtml(p.name)}</h3>
         <div class="product-rating">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5 - Math.round(p.rating))}<span>(${p.reviews})</span></div>
-        <div class="product-price">${p.price || 'Valor sob consulta'}</div>
-        <div class="product-installment">ou 6x sem juros · WhatsApp</div>
+        <div class="product-price">${p.price ? escapeHtml(p.price) : 'Valor sob consulta'}</div>
+        <div class="product-installment">${p.price ? 'ou 6x sem juros · WhatsApp' : 'Consultar valor pelo WhatsApp'}</div>
       </div>
     </article>
   `;
@@ -300,8 +384,9 @@ function renderCatalog() {
   });
 }
 
-function setFilter(filter) {
+function setFilter(filter, subcategory = '') {
   state.filter = filter;
+  state.subcategory = subcategory;
   els.filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
   renderCatalog();
 }
@@ -317,6 +402,18 @@ function openQuickView(id) {
   els.qvMeta.textContent = `${p.category} · ${p.subcategory}`;
   els.qvDesc.textContent = p.description;
   els.qvFav.textContent = state.favorites.has(p.id) ? '♥ Favoritado' : '♡ Favoritar';
+
+  if (els.qvStars) {
+    const full = Math.round(p.rating);
+    els.qvStars.innerHTML =
+      `${'★'.repeat(full)}${'☆'.repeat(5 - full)} ` +
+      `<span>${p.rating.toFixed(1)} · ${p.reviews} ${p.reviews === 1 ? 'avaliação' : 'avaliações'}</span>`;
+  }
+  if (els.qvFeatures) {
+    const feats = QV_FEATURES[p.category] || [];
+    els.qvFeatures.innerHTML = feats.map(f => `<li>${escapeHtml(f)}</li>`).join('');
+  }
+
   const priceEl = els.quickview.querySelector('.qv-price-label');
   if (priceEl) priceEl.textContent = p.price || 'Valor sob consulta';
   els.quickview.hidden = false;
@@ -409,7 +506,7 @@ function setupFilters() {
     b.addEventListener('click', () => setFilter(b.dataset.filter));
   });
   els.filterLinks.forEach(l => {
-    l.addEventListener('click', () => setFilter(l.dataset.filterLink));
+    l.addEventListener('click', () => setFilter(l.dataset.filterLink, l.dataset.subfilter || ''));
   });
   els.sortSelect.addEventListener('change', () => {
     state.sort = els.sortSelect.value;
@@ -488,6 +585,8 @@ window.addEventListener('load', () => {
 // Render immediately with defaults so the page is not empty
 products = [...DEFAULT_PRODUCTS];
 renderCatalog();
+renderAnnouncements(DEFAULT_ANNOUNCEMENTS);
+renderTestimonials([]); // esconde a seção até as configurações chegarem
 saveFavs();
 setupNavigation();
 setupFilters();
@@ -514,6 +613,10 @@ setupYear();
     if (sRes?.ok) {
       const s = await sRes.json();
       if (s.whatsapp) WHATSAPP_NUMBER = s.whatsapp;
+      renderAnnouncements(s.announcements);
+      applyStoreName(s.storeName);
+      renderStats(s.stats);
+      renderTestimonials(s.testimonials);
     }
     if (changed) renderCatalog();
   } catch (_) {}

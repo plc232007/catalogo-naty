@@ -6,5 +6,30 @@
     "Atendimento personalizado por WhatsApp",
     "Parcele em até 6x sem juros",
     "Curadoria exclusiva de semi joias e mini perfumes"
+  ],
+  "stats": [
+    { "value": "+120", "label": "clientes encantadas" },
+    { "value": "+80", "label": "peças exclusivas" },
+    { "value": "4,9★", "label": "avaliação média" }
+  ],
+  "testimonials": [
+    {
+      "name": "Camila R.",
+      "location": "São Paulo · SP",
+      "text": "Amei minha pulseira! Qualidade impecável e atendimento muito atencioso. Já é a terceira peça que compro aqui.",
+      "rating": 5
+    },
+    {
+      "name": "Mariana L.",
+      "location": "Belo Horizonte · MG",
+      "text": "O mini perfume é maravilhoso. Cheiro sofisticado, frasco lindo e perfeito para levar na bolsa.",
+      "rating": 5
+    },
+    {
+      "name": "Fernanda A.",
+      "location": "Curitiba · PR",
+      "text": "Comprei o conjunto para presentear minha mãe. Embalagem caprichada e a peça encantou. Super recomendo.",
+      "rating": 5
+    }
   ]
 }

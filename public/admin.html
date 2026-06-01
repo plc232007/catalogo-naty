@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin — Nathalia Joalheria</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f1115'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='18' fill='%23b89058' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -52,6 +53,12 @@
             <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
           </svg>
           Produtos
+        </a>
+        <a class="nav-item" href="#" data-section="content">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 4h16v4H4z"/><path d="M4 12h10"/><path d="M4 16h16"/><path d="M4 20h10"/>
+          </svg>
+          Conteúdo
         </a>
         <a class="nav-item" href="#" data-section="settings">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -162,6 +169,33 @@
             </div>
             <p class="empty-state" id="productsEmpty" hidden>Nenhum produto encontrado.</p>
           </div>
+        </section>
+
+        <!-- ── Conteúdo ───────────────────────────────────── -->
+        <section id="sectionContent" hidden>
+          <form id="contentForm" novalidate>
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Números da marca</h2></div>
+              <div class="card-body">
+                <p class="field-hint" style="margin-top:0">Aparecem na seção “A Marca” do site. Use valores reais (ex: <code>+120</code> / <code>clientes encantadas</code>).</p>
+                <div id="statsList" class="repeat-list"></div>
+                <button class="btn-outline mt-sm" type="button" id="addStatBtn">+ Adicionar número</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Depoimentos</h2></div>
+              <div class="card-body">
+                <p class="field-hint" style="margin-top:0">Aparecem na seção “Depoimentos”. Sem nenhum cadastrado, a seção some do site.</p>
+                <div id="testimonialsList" class="repeat-list"></div>
+                <button class="btn-outline mt-sm" type="button" id="addTestimonialBtn">+ Adicionar depoimento</button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn-primary" type="submit">Salvar conteúdo</button>
+            </div>
+          </form>
         </section>
 
         <!-- ── Configurações ──────────────────────────────── -->
