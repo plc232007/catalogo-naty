@@ -327,6 +327,68 @@ async function toggleStock(id, value) {
   }
 }
 
+// ── Product image (upload / URL) ───────────────────────────────
+let currentImageValue = '';
+let activeImgTab = 'upload';
+
+function setImgTab(tab) {
+  activeImgTab = tab;
+  $$('.img-tab').forEach(b => b.classList.toggle('active', b.dataset.imgTab === tab));
+  $$('.img-tab-panel').forEach(p => { p.hidden = p.dataset.imgPanel !== tab; });
+}
+
+function setCurrentImage(value) {
+  currentImageValue = value || '';
+  updateImagePreview(currentImageValue);
+}
+
+function updateImagePreview(url) {
+  const img = el('imgPreviewImg');
+  const hint = el('imgPreviewHint');
+  const removeBtn = el('imgRemoveBtn');
+  if (url) {
+    img.src = url; img.hidden = false; hint.hidden = true; removeBtn.hidden = false;
+  } else {
+    img.hidden = true; img.src = ''; hint.hidden = false; removeBtn.hidden = true;
+  }
+}
+
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) { reject(new Error('Selecione um arquivo de imagem válido')); return; }
+    if (file.size > 5 * 1024 * 1024) { reject(new Error('Imagem muito grande (máx. 5MB)')); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Erro ao ler o arquivo'));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error('Não foi possível carregar a imagem'));
+      image.onload = () => {
+        const maxDim = 1000;
+        let { width, height } = image;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) { height = Math.round(height * (maxDim / width)); width = maxDim; }
+          else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(image, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleImageFile(file) {
+  try {
+    const dataUrl = await compressImageFile(file);
+    setCurrentImage(dataUrl);
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
 // ── Product Modal ─────────────────────────────────────────────
 function openModal(id = null) {
   const p = id ? state.products.find(x => x.id === id) : null;
@@ -344,9 +406,18 @@ function openModal(id = null) {
   el('fieldReviews').value      = p?.reviews ?? 0;
   el('fieldBestSeller').checked = p?.bestSeller ?? false;
   el('fieldInStock').checked    = p ? !!p.inStock : true;
-  el('fieldImage').value        = p?.image ?? '';
 
-  updatePreview(p?.image ?? '');
+  const img = p?.image ?? '';
+  el('fieldImageFile').value = '';
+  if (img && !img.startsWith('data:')) {
+    el('fieldImage').value = img;
+    setImgTab('url');
+  } else {
+    el('fieldImage').value = '';
+    setImgTab('upload');
+  }
+  setCurrentImage(img);
+
   el('productModal').hidden = false;
   document.body.style.overflow = 'hidden';
   setTimeout(() => el('fieldName').focus(), 50);
@@ -357,18 +428,14 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 
-function updatePreview(url) {
-  const img = el('imgPreviewImg');
-  const hint = el('imgPreviewHint');
-  if (url && /^https?:\/\//i.test(url)) {
-    img.src = url; img.hidden = false; hint.hidden = true;
-  } else {
-    img.hidden = true; hint.hidden = false;
-  }
-}
-
 async function submitProduct(e) {
   e.preventDefault();
+
+  if (!currentImageValue) {
+    toast('Envie um arquivo ou informe uma URL de imagem', 'error');
+    return;
+  }
+
   const id = el('productId').value;
   const body = {
     name: el('fieldName').value.trim(),
@@ -381,7 +448,7 @@ async function submitProduct(e) {
     reviews: parseInt(el('fieldReviews').value, 10) || 0,
     bestSeller: el('fieldBestSeller').checked,
     inStock: el('fieldInStock').checked,
-    image: el('fieldImage').value.trim(),
+    image: currentImageValue,
   };
 
   const btn = el('modalSave');
@@ -576,7 +643,28 @@ async function init() {
   el('modalClose').addEventListener('click', closeModal);
   el('modalCancel').addEventListener('click', closeModal);
   el('modalBackdrop').addEventListener('click', closeModal);
-  el('fieldImage').addEventListener('input', () => updatePreview(el('fieldImage').value.trim()));
+
+  // Image upload / URL tabs
+  $$('.img-tab').forEach(b => b.addEventListener('click', () => setImgTab(b.dataset.imgTab)));
+  el('fieldImage').addEventListener('input', () => setCurrentImage(el('fieldImage').value.trim()));
+  el('fieldImageFile').addEventListener('change', () => {
+    const file = el('fieldImageFile').files[0];
+    if (file) handleImageFile(file);
+  });
+  const dz = el('dropzone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) handleImageFile(file);
+  });
+  el('imgRemoveBtn').addEventListener('click', () => {
+    setCurrentImage('');
+    el('fieldImage').value = '';
+    el('fieldImageFile').value = '';
+  });
 
   // Product filters / search / sort
   el('productSearch').addEventListener('input', e => { state.productSearch = e.target.value; renderProducts(); });

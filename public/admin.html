@@ -352,68 +352,100 @@
       <form id="productForm" novalidate>
         <input type="hidden" id="productId" />
         <div class="modal-body">
-          <div class="form-row">
-            <div class="field-group fg-2">
-              <label class="field-label" for="fieldName">Nome *</label>
-              <input class="field-input" type="text" id="fieldName" required placeholder="Ex: Anel Aurora" />
+
+          <div class="form-section">
+            <h3 class="form-section-title">Informações gerais</h3>
+            <div class="form-row">
+              <div class="field-group fg-2">
+                <label class="field-label" for="fieldName">Nome *</label>
+                <input class="field-input" type="text" id="fieldName" required placeholder="Ex: Anel Aurora" />
+              </div>
+              <div class="field-group fg-1">
+                <label class="field-label" for="fieldCategory">Categoria *</label>
+                <select class="field-select" id="fieldCategory" required>
+                  <option value="">Selecione...</option>
+                  <option value="Semi Joias">Semi Joias</option>
+                  <option value="Mini Perfumes">Mini Perfumes</option>
+                </select>
+              </div>
             </div>
-            <div class="field-group fg-1">
-              <label class="field-label" for="fieldCategory">Categoria *</label>
-              <select class="field-select" id="fieldCategory" required>
-                <option value="">Selecione...</option>
-                <option value="Semi Joias">Semi Joias</option>
-                <option value="Mini Perfumes">Mini Perfumes</option>
-              </select>
+            <div class="form-row">
+              <div class="field-group fg-1">
+                <label class="field-label" for="fieldSubcategory">Subcategoria *</label>
+                <input class="field-input" type="text" id="fieldSubcategory" required placeholder="Ex: Anéis" />
+              </div>
+              <div class="field-group fg-1">
+                <label class="field-label" for="fieldBadge">Badge *</label>
+                <input class="field-input" type="text" id="fieldBadge" required placeholder="Ex: Coleção Aurora" />
+              </div>
             </div>
-          </div>
-          <div class="form-row">
-            <div class="field-group fg-1">
-              <label class="field-label" for="fieldSubcategory">Subcategoria *</label>
-              <input class="field-input" type="text" id="fieldSubcategory" required placeholder="Ex: Anéis" />
-            </div>
-            <div class="field-group fg-1">
-              <label class="field-label" for="fieldBadge">Badge *</label>
-              <input class="field-input" type="text" id="fieldBadge" required placeholder="Ex: Coleção Aurora" />
-            </div>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="fieldDescription">Descrição *</label>
-            <textarea class="field-input" id="fieldDescription" required rows="3" placeholder="Descrição do produto..."></textarea>
-          </div>
-          <div class="form-row">
-            <div class="field-group fg-2">
-              <label class="field-label" for="fieldPrice">Preço</label>
-              <input class="field-input" type="text" id="fieldPrice" placeholder="Ex: R$ 89,90 (vazio = sob consulta)" />
-            </div>
-            <div class="field-group fg-1">
-              <label class="field-label" for="fieldRating">Avaliação (0–5)</label>
-              <input class="field-input" type="number" id="fieldRating" min="0" max="5" step="0.1" value="4.5" />
-            </div>
-            <div class="field-group fg-1">
-              <label class="field-label" for="fieldReviews">Nº avaliações</label>
-              <input class="field-input" type="number" id="fieldReviews" min="0" value="0" />
+            <div class="field-group">
+              <label class="field-label" for="fieldDescription">Descrição *</label>
+              <textarea class="field-input" id="fieldDescription" required rows="3" placeholder="Descrição do produto..."></textarea>
             </div>
           </div>
-          <div class="field-group toggle-group">
-            <label class="switch">
-              <input type="checkbox" id="fieldInStock" checked />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-              <span class="switch-label">Disponível em estoque</span>
-            </label>
-            <label class="switch">
-              <input type="checkbox" id="fieldBestSeller" />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-              <span class="switch-label">Marcar como Best Seller</span>
-            </label>
+
+          <div class="form-section">
+            <h3 class="form-section-title">Preço, avaliação &amp; estoque</h3>
+            <div class="form-row">
+              <div class="field-group fg-2">
+                <label class="field-label" for="fieldPrice">Preço</label>
+                <input class="field-input" type="text" id="fieldPrice" placeholder="Ex: R$ 89,90 (vazio = sob consulta)" />
+              </div>
+              <div class="field-group fg-1">
+                <label class="field-label" for="fieldRating">Avaliação (0–5)</label>
+                <input class="field-input" type="number" id="fieldRating" min="0" max="5" step="0.1" value="4.5" />
+              </div>
+              <div class="field-group fg-1">
+                <label class="field-label" for="fieldReviews">Nº avaliações</label>
+                <input class="field-input" type="number" id="fieldReviews" min="0" value="0" />
+              </div>
+            </div>
+            <div class="field-group toggle-group">
+              <label class="switch">
+                <input type="checkbox" id="fieldInStock" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-label">Disponível em estoque</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="fieldBestSeller" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-label">Marcar como Best Seller</span>
+              </label>
+            </div>
           </div>
-          <div class="field-group">
-            <label class="field-label" for="fieldImage">URL da imagem *</label>
-            <input class="field-input" type="url" id="fieldImage" required placeholder="https://..." />
+
+          <div class="form-section">
+            <h3 class="form-section-title">Imagem do produto *</h3>
+            <div class="image-input-tabs" role="tablist">
+              <button type="button" class="img-tab active" data-img-tab="upload">Enviar arquivo</button>
+              <button type="button" class="img-tab" data-img-tab="url">Usar link (URL)</button>
+            </div>
+
+            <div class="img-tab-panel" data-img-panel="upload">
+              <label class="dropzone" id="dropzone" for="fieldImageFile">
+                <input type="file" id="fieldImageFile" accept="image/*" hidden />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="dropzone-icon">
+                  <path d="M12 16V4M12 4 7 9M12 4l5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+                </svg>
+                <span class="dropzone-text">Arraste uma imagem aqui ou <strong>clique para selecionar</strong></span>
+                <span class="field-hint">JPG, PNG ou WEBP · até 5MB</span>
+              </label>
+            </div>
+
+            <div class="img-tab-panel" data-img-panel="url" hidden>
+              <input class="field-input" type="url" id="fieldImage" placeholder="https://..." />
+            </div>
+
             <div class="img-preview" id="imgPreview">
               <img id="imgPreviewImg" src="" alt="Preview" hidden />
-              <span id="imgPreviewHint">Insira uma URL para visualizar</span>
+              <button type="button" class="img-remove" id="imgRemoveBtn" hidden title="Remover imagem" aria-label="Remover imagem">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+              <span id="imgPreviewHint">Nenhuma imagem selecionada</span>
             </div>
           </div>
+
         </div>
         <div class="modal-footer">
           <button class="btn-outline" type="button" id="modalCancel">Cancelar</button>

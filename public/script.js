@@ -308,7 +308,11 @@ function renderCatalog() {
 
 function setFilter(filter) {
   state.filter = filter;
-  els.filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+  els.filterButtons.forEach(b => {
+    const isActive = b.dataset.filter === filter;
+    b.classList.toggle('active', isActive);
+    if (isActive) b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  });
   renderCatalog();
 }
 
@@ -365,6 +369,42 @@ function goToSlide(idx) {
 function startHeroTimer() {
   clearInterval(heroTimer);
   heroTimer = setInterval(() => goToSlide(heroIndex + 1), 6500);
+}
+
+/* ---------- Hero swipe (touch) ---------- */
+function setupHeroSwipe() {
+  const hero = $('.hero');
+  const hint = $('[data-hero-swipe-hint]');
+  if (!hero) return;
+
+  let startX = 0, startY = 0, tracking = false;
+
+  function dismissHint() {
+    if (hint && !hint.classList.contains('dismissed')) hint.classList.add('dismissed');
+  }
+
+  hero.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  hero.addEventListener('touchmove', (e) => {
+    if (!tracking) return;
+    dismissHint();
+  }, { passive: true });
+
+  hero.addEventListener('touchend', (e) => {
+    if (!tracking) return;
+    tracking = false;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      goToSlide(heroIndex + (dx < 0 ? 1 : -1));
+    }
+  });
 }
 
 /* ---------- Navigation ---------- */
@@ -457,6 +497,164 @@ function setupQuickView() {
   });
 }
 
+/* ---------- Motion capability check ---------- */
+const canAnimate = window.matchMedia('(pointer: fine)').matches &&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Hero parallax + first-interaction sparkle ---------- */
+function setupHeroInteractions() {
+  const hero = $('.hero');
+  const sparkleLayer = $('[data-hero-sparkles]');
+  if (!hero || !sparkleLayer) return;
+
+  function spawnSparkle(x, y, big) {
+    const s = document.createElement('span');
+    s.className = 'sparkle';
+    const size = big ? (10 + Math.random() * 10) : (4 + Math.random() * 5);
+    s.style.width = `${size}px`;
+    s.style.height = `${size}px`;
+    s.style.left = `${x}px`;
+    s.style.top = `${y}px`;
+    sparkleLayer.appendChild(s);
+    setTimeout(() => s.remove(), 1300);
+  }
+
+  let firstInteractionDone = false;
+  function triggerFirstInteraction(x, y) {
+    if (firstInteractionDone) return;
+    firstInteractionDone = true;
+    const count = 18;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count;
+      const dist = 40 + Math.random() * 70;
+      setTimeout(() => spawnSparkle(x + Math.cos(angle) * dist, y + Math.sin(angle) * dist, true), i * 12);
+    }
+    const activeH1 = document.querySelector('.hero-slide.is-active h1');
+    if (activeH1) {
+      activeH1.classList.add('shimmer-sweep');
+      setTimeout(() => activeH1.classList.remove('shimmer-sweep'), 1200);
+    }
+  }
+
+  if (!canAnimate) {
+    hero.addEventListener('pointerdown', (e) => {
+      const rect = hero.getBoundingClientRect();
+      triggerFirstInteraction(e.clientX - rect.left, e.clientY - rect.top);
+    }, { once: true });
+    return;
+  }
+
+  let rafId = null;
+  let targetX = 0, targetY = 0, curX = 0, curY = 0;
+  let sparkleThrottle = 0;
+
+  function updateParallax() {
+    curX += (targetX - curX) * 0.08;
+    curY += (targetY - curY) * 0.08;
+
+    const activeSlide = document.querySelector('.hero-slide.is-active');
+    if (activeSlide) {
+      activeSlide.style.transform = `scale(1.06) translate3d(${(curX * -16).toFixed(2)}px, ${(curY * -12).toFixed(2)}px, 0)`;
+    }
+    const activeInner = document.querySelector('.hero-slide.is-active .hero-inner');
+    if (activeInner) {
+      activeInner.style.transform = `translate3d(${(curX * 10).toFixed(2)}px, ${(curY * 6).toFixed(2)}px, 0)`;
+    }
+
+    if (Math.abs(targetX - curX) > 0.001 || Math.abs(targetY - curY) > 0.001) {
+      rafId = requestAnimationFrame(updateParallax);
+    } else {
+      rafId = null;
+    }
+  }
+
+  hero.addEventListener('mousemove', (e) => {
+    const rect = hero.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    triggerFirstInteraction(x, y);
+
+    targetX = (x / rect.width - 0.5) * 2;
+    targetY = (y / rect.height - 0.5) * 2;
+
+    sparkleThrottle++;
+    if (sparkleThrottle % 4 === 0) spawnSparkle(x, y, false);
+
+    if (!rafId) rafId = requestAnimationFrame(updateParallax);
+  });
+
+  hero.addEventListener('mouseleave', () => {
+    targetX = 0; targetY = 0;
+    if (!rafId) rafId = requestAnimationFrame(updateParallax);
+  });
+}
+
+/* ---------- Tilt effect (product & collection cards) ---------- */
+function setupTilt() {
+  if (!canAnimate) return;
+  [$('.catalog-grid'), $('.collections-grid')].forEach(container => {
+    if (!container) return;
+    container.addEventListener('mousemove', (e) => {
+      const card = e.target.closest('.product-card, .collection-card');
+      if (card) applyTilt(card, e);
+    });
+    container.addEventListener('mouseout', (e) => {
+      const card = e.target.closest('.product-card, .collection-card');
+      if (!card || card.contains(e.relatedTarget)) return;
+      resetTilt(card);
+    });
+  });
+}
+function applyTilt(card, e) {
+  card.style.transition = 'transform 0.05s linear';
+  const rect = card.getBoundingClientRect();
+  const px = (e.clientX - rect.left) / rect.width - 0.5;
+  const py = (e.clientY - rect.top) / rect.height - 0.5;
+  const isCollection = card.classList.contains('collection-card');
+  const maxTilt = isCollection ? 4 : 7;
+  const lift = isCollection ? 0 : -6;
+  card.style.transform = `perspective(900px) rotateX(${(-py * maxTilt).toFixed(2)}deg) rotateY(${(px * maxTilt).toFixed(2)}deg) translateY(${lift}px)`;
+}
+function resetTilt(card) {
+  card.style.transition = 'transform 0.5s cubic-bezier(0.16,1,0.3,1)';
+  card.style.transform = '';
+  setTimeout(() => { card.style.transition = ''; }, 500);
+}
+
+/* ---------- Scroll parallax (lookbook & about images) ---------- */
+function setupScrollParallax() {
+  if (!canAnimate) return;
+  const looks = $$('.look');
+  const aboutImg = $('.about-image');
+  if (!looks.length && !aboutImg) return;
+
+  const baseOffset = (el) => (el.classList.contains('look-2') || el.classList.contains('look-4')) ? 40 : 0;
+
+  let ticking = false;
+  function update() {
+    const vh = window.innerHeight;
+    looks.forEach(el => {
+      const rect = el.getBoundingClientRect();
+      const ratio = (rect.top + rect.height / 2 - vh / 2) / vh;
+      const py = Math.max(-18, Math.min(18, ratio * 30));
+      el.style.transform = `translateY(${(baseOffset(el) + py).toFixed(1)}px)`;
+    });
+    if (aboutImg) {
+      const rect = aboutImg.getBoundingClientRect();
+      const ratio = (rect.top + rect.height / 2 - vh / 2) / vh;
+      const py = Math.max(-16, Math.min(16, ratio * 26));
+      aboutImg.style.transform = `translateY(${py.toFixed(1)}px)`;
+    }
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+
 /* ---------- Reveal animation ---------- */
 function setupReveal() {
   if (!('IntersectionObserver' in window)) {
@@ -486,6 +684,23 @@ function setupNewsletter() {
   });
 }
 
+/* ---------- Back to top ---------- */
+function setupBackToTop() {
+  const btn = $('[data-back-to-top]');
+  if (!btn) return;
+  btn.hidden = false;
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      btn.classList.toggle('show', window.scrollY > window.innerHeight * 0.8);
+      ticking = false;
+    });
+  }, { passive: true });
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+}
+
 /* ---------- Year ---------- */
 function setupYear() {
   const y = $('#currentYear');
@@ -508,7 +723,12 @@ setupWhatsAppLinks();
 setupQuickView();
 setupReveal();
 setupHero();
+setupHeroSwipe();
+setupHeroInteractions();
+setupTilt();
+setupScrollParallax();
 setupNewsletter();
+setupBackToTop();
 setupYear();
 
 // Silently update from server in the background
